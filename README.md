@@ -29,6 +29,7 @@ open build/NetScanner.app
 - Preferência de idioma Português (Brasil) ou inglês.
 - Persistência local das configurações.
 - Janela Novidades com o histórico por versão: versões à esquerda, o que mudou em cada uma à direita (lista em `Release.swift`).
+- Tela "Problema ou sugestão…" no menu, que abre um rascunho de e-mail já com as versões do app e do macOS ou copia o endereço de contato.
 - Janela Sobre com versão, requisito de sistema, licença e novidades das 3 últimas versões (lista em `Release.swift`).
 
 Tipos Bonjour podem ser informados como `_ipp._tcp`, `_airplay._tcp`, `_googlecast._tcp`, `_smb._tcp`, `_afpovertcp._tcp`, `_ssh._tcp`, `_http._tcp`, `_hap._tcp` ou `_matter._tcp`.

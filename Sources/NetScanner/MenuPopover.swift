@@ -4,6 +4,7 @@ struct MenuPopover: View {
     @ObservedObject var store: MonitorStore
     let onOpenNews: () -> Void
     let onOpenSettings: () -> Void
+    let onOpenFeedback: () -> Void
     let onOpenAbout: () -> Void
 
     private var words: Words { Words(language: store.language) }
@@ -50,6 +51,7 @@ struct MenuPopover: View {
             Divider()
             Button(action: onOpenSettings) { menuRow(words.settings, icon: "gearshape") }
             Divider()
+            Button(action: onOpenFeedback) { menuRow(words.feedback, icon: "ladybug") }
             Button(action: onOpenAbout) { menuRow(words.about, icon: "info.circle") }
             Button { NSApp.terminate(nil) } label: { menuRow(words.quit, icon: "power") }
         }
@@ -79,6 +81,7 @@ struct Words {
     var interval: String { english ? "Check interval" : "Intervalo" }
     var news: String { english ? "What's New…" : "Novidades…" }
     var settings: String { english ? "Settings…" : "Ajustes…" }
+    var feedback: String { english ? "Problem or Suggestion…" : "Problema ou sugestão…" }
     var about: String { english ? "About" : "Sobre" }
     var quit: String { english ? "Quit" : "Sair" }
     var ok: String { "OK" }

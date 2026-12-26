@@ -24,6 +24,7 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
     private var settingsWindow: NSWindow?
     private var aboutWindow: NSWindow?
     private var newsWindow: NSWindow?
+    private var feedbackWindow: NSWindow?
     private let newsModel = NewsModel()
     private var storeObserver: AnyCancellable?
 
@@ -42,6 +43,7 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
             store: store,
             onOpenNews: { [weak self] in self?.showNews() },
             onOpenSettings: { [weak self] in self?.showSettings(nil) },
+            onOpenFeedback: { [weak self] in self?.showFeedback() },
             onOpenAbout: { [weak self] in self?.showAbout() }
         ))
         updateStatusIcon()
@@ -55,6 +57,7 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
                 self.settingsWindow?.title = words.settings
                 self.aboutWindow?.title = words.aboutTitle
                 self.newsWindow?.title = words.newsTitle
+                self.feedbackWindow?.title = words.feedbackTitle
             }
     }
 
@@ -133,6 +136,30 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.setContentSize(NSSize(width: 680, height: 460))
+        window.isReleasedWhenClosed = false
+        window.isRestorable = false
+        window.center()
+        return window
+    }
+
+    private func showFeedback() {
+        popover.performClose(nil)
+        // Uma janela nova a cada abertura, para não guardar o aviso ou o "Copiado" da vez anterior.
+        let window = feedbackWindow.flatMap { $0.isVisible ? $0 : nil } ?? makeFeedbackWindow()
+        feedbackWindow = window
+        window.title = Words(language: store.language).feedbackTitle
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    private func makeFeedbackWindow() -> NSWindow {
+        let controller = NSHostingController(rootView: FeedbackView(store: store) { [weak self] in
+            self?.feedbackWindow?.performClose(nil)
+        })
+        // A janela acompanha a altura do conteúdo, que muda com o idioma e com o aviso.
+        controller.sizingOptions = [.preferredContentSize]
+        let window = NSWindow(contentViewController: controller)
+        window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         window.isRestorable = false
         window.center()
