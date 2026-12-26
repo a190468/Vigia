@@ -30,10 +30,10 @@ struct Release: Identifiable {
             changes: (
                 ["Serviços à esquerda e edição à direita, na mesma janela.",
                  "Aviso no serviço em falha, com botão para verificar na hora.",
-                 "Esta janela mostra a versão do app e o que mudou."],
+                 "Confirmação antes de remover um serviço ou sair de uma edição não salva."],
                 ["Services on the left and editing on the right, in the same window.",
                  "Failing services show an alert with a button to check right away.",
-                 "This window shows the app version and what changed."]
+                 "Confirmation before removing a service or leaving unsaved edits."]
             ),
             notes: [
                 ReleaseNote(

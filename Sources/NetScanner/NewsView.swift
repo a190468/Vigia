@@ -1,12 +1,24 @@
 import SwiftUI
 
+/// Versão selecionada na janela. Fica fora da view porque a janela é reaproveitada entre uma abertura e outra.
+@MainActor
+final class NewsModel: ObservableObject {
+    @Published var selectedVersion = ""
+
+    init() { selectCurrent() }
+
+    func selectCurrent() {
+        selectedVersion = (Release.all.first(where: \.isCurrent) ?? Release.all[0]).version
+    }
+}
+
 struct NewsView: View {
     @ObservedObject var store: MonitorStore
+    @ObservedObject var model: NewsModel
     let onClose: () -> Void
-    @State private var selectedVersion = (Release.all.first(where: \.isCurrent) ?? Release.all[0]).version
 
     private var words: Words { Words(language: store.language) }
-    private var selected: Release { Release.all.first { $0.version == selectedVersion } ?? Release.all[0] }
+    private var selected: Release { Release.all.first { $0.version == model.selectedVersion } ?? Release.all[0] }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -32,9 +44,9 @@ struct NewsView: View {
             ScrollView {
                 VStack(spacing: 2) {
                     ForEach(Release.all) { release in
-                        SidebarRow(title: words.version(release), subtitle: words.subtitle(release), isSelected: release.version == selectedVersion) {
+                        SidebarRow(title: words.version(release), subtitle: words.subtitle(release), isSelected: release.version == model.selectedVersion) {
                             Image(systemName: release.isCurrent ? "sparkles" : "clock").foregroundStyle(.secondary).accessibilityHidden(true)
-                        } action: { selectedVersion = release.version }
+                        } action: { model.selectedVersion = release.version }
                     }
                 }
             }

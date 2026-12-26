@@ -24,6 +24,7 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
     private var settingsWindow: NSWindow?
     private var aboutWindow: NSWindow?
     private var newsWindow: NSWindow?
+    private let newsModel = NewsModel()
     private var storeObserver: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -116,13 +117,15 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
         popover.performClose(nil)
         let window = newsWindow ?? makeNewsWindow()
         newsWindow = window
+        // Aberta de novo, começa na versão atual; já aberta ou minimizada, mantém a seleção.
+        if !window.isVisible && !window.isMiniaturized { newsModel.selectCurrent() }
         window.title = Words(language: store.language).newsTitle
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
     }
 
     private func makeNewsWindow() -> NSWindow {
-        let window = NSWindow(contentViewController: NSHostingController(rootView: NewsView(store: store) { [weak self] in
+        let window = NSWindow(contentViewController: NSHostingController(rootView: NewsView(store: store, model: newsModel) { [weak self] in
             self?.newsWindow?.performClose(nil)
         }))
         window.styleMask = [.titled, .closable, .miniaturizable, .fullSizeContentView]
