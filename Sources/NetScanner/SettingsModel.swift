@@ -106,7 +106,9 @@ final class SettingsModel: ObservableObject {
         } else {
             let monitor = draft.applied(to: ServiceMonitor())
             store.add(monitor)
-            show(.service(monitor.id))
+            // Formulário em branco para cadastrar o próximo; Cancelar leva ao serviço recém-adicionado.
+            selectionBeforeNew = .service(monitor.id)
+            show(.newService)
         }
         return true
     }
