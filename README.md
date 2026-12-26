@@ -22,7 +22,9 @@ open build/NetScanner.app
 - Ícone monocromático na barra de menus: radar com selo de confirmação (tudo OK), disco com exclamação (falha) ou radar simples (inativo ou aguardando).
 - Pop-up na barra de menus com estado geral verde, vermelho ou cinza.
 - Monitoramento de IP via ping, porta TCP e serviço Bonjour.
-- Cadastro, edição, remoção e habilitação individual de verificações.
+- Janela de ajustes em duas colunas: "Geral" e a lista de serviços à esquerda, com o estado de cada um; o formulário à direita.
+- Cadastro, edição, remoção e habilitação individual de verificações, com aviso antes de descartar alterações não salvas.
+- Serviço em falha mostra quando foi verificado e pode ser verificado de novo na hora.
 - Intervalo configurável, iniciado em 10 minutos.
 - Preferência de idioma Português (Brasil) ou inglês.
 - Persistência local das configurações.

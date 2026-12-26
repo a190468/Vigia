@@ -9,13 +9,6 @@ enum CheckKind: String, CaseIterable, Codable, Identifiable {
     case bonjour
 
     var id: String { rawValue }
-    var title: String {
-        switch self {
-        case .ping: return "IP / Ping"
-        case .tcp: return "Porta TCP"
-        case .bonjour: return "Serviço Bonjour"
-        }
-    }
 }
 
 enum CheckStatus: String, Codable {
@@ -62,6 +55,11 @@ final class MonitorStore: ObservableObject {
     /// Último resultado concluído de cada serviço. Evita que o ícone perca o estado durante uma nova verificação.
     @Published private var lastResults: [UUID: Bool] = [:]
 
+    /// Verificação em curso de cada serviço. Um resultado só vale se ainda for o da verificação mais recente.
+    private var runningChecks: [UUID: UUID] = [:]
+    /// Serviços que estavam em falha quando a verificação em curso começou.
+    private var recheckingFailures: Set<UUID> = []
+
     private var timer: Timer?
     private let defaultsKey = "NetScanner.configuration.v1"
 
@@ -87,23 +85,50 @@ final class MonitorStore: ObservableObject {
     }
 
     func add(_ monitor: ServiceMonitor) { monitors.append(monitor) }
+    /// Grava os campos editáveis. O resultado da última verificação vem do store, não da cópia editada,
+    /// e é descartado quando o tipo ou o destino mudam.
     func update(_ monitor: ServiceMonitor) {
         guard let index = monitors.firstIndex(where: { $0.id == monitor.id }) else { return }
-        if monitors[index].kind != monitor.kind || monitors[index].targetDescription != monitor.targetDescription {
-            lastResults[monitor.id] = nil
+        let current = monitors[index]
+        var updated = monitor
+        if current.kind != monitor.kind || current.targetDescription != monitor.targetDescription {
+            forgetResults(of: monitor.id)
+            updated.status = .unknown
+            updated.lastChecked = nil
+        } else {
+            updated.status = current.status
+            updated.lastChecked = current.lastChecked
         }
-        monitors[index] = monitor
+        monitors[index] = updated
     }
-    func remove(_ monitor: ServiceMonitor) { monitors.removeAll { $0.id == monitor.id } }
+    func remove(_ monitor: ServiceMonitor) {
+        forgetResults(of: monitor.id)
+        monitors.removeAll { $0.id == monitor.id }
+    }
+
+    /// Em falha, inclusive enquanto a falha está sendo verificada de novo.
+    func isFailing(_ monitor: ServiceMonitor) -> Bool {
+        guard monitor.enabled else { return false }
+        return monitor.status == .failed || (monitor.status == .checking && recheckingFailures.contains(monitor.id))
+    }
+
+    private func forgetResults(of id: UUID) {
+        lastResults[id] = nil
+        runningChecks[id] = nil
+        recheckingFailures.remove(id)
+    }
 
     func checkNow() {
         for monitor in monitors where monitor.enabled { check(monitor) }
     }
 
-    private func check(_ monitor: ServiceMonitor) {
+    func check(_ monitor: ServiceMonitor) {
         guard let index = monitors.firstIndex(where: { $0.id == monitor.id }) else { return }
-        monitors[index].status = .checking
         let id = monitor.id
+        let run = UUID()
+        runningChecks[id] = run
+        if monitors[index].status == .failed { recheckingFailures.insert(id) }
+        monitors[index].status = .checking
         Task { [weak self] in
             let result: Bool
             switch monitor.kind {
@@ -111,7 +136,10 @@ final class MonitorStore: ObservableObject {
             case .tcp: result = await NetworkCheck.tcp(monitor.host, port: monitor.port)
             case .bonjour: result = await NetworkCheck.bonjour(monitor.serviceType)
             }
-            guard let self, let current = self.monitors.firstIndex(where: { $0.id == id }) else { return }
+            guard let self, self.runningChecks[id] == run,
+                  let current = self.monitors.firstIndex(where: { $0.id == id }) else { return }
+            self.runningChecks[id] = nil
+            self.recheckingFailures.remove(id)
             self.lastResults[id] = result
             self.monitors[current].status = result ? .healthy : .failed
             self.monitors[current].lastChecked = Date()
@@ -143,7 +171,13 @@ final class MonitorStore: ObservableObject {
     private func restore() {
         guard let data = UserDefaults.standard.data(forKey: defaultsKey),
               let state = try? JSONDecoder().decode(SavedState.self, from: data) else { return }
-        monitors = state.monitors
+        monitors = state.monitors.map { saved in
+            // Uma verificação interrompida pelo encerramento do app não continua: volta a aguardar.
+            guard saved.status == .checking else { return saved }
+            var monitor = saved
+            monitor.status = .unknown
+            return monitor
+        }
         monitoringEnabled = state.monitoringEnabled
         intervalMinutes = state.intervalMinutes
         language = state.language

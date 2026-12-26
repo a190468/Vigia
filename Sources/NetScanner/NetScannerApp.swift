@@ -42,7 +42,11 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
         // objectWillChange dispara antes da mudança; o despacho assíncrono lê o valor já atualizado.
         storeObserver = store.objectWillChange
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] in self?.updateStatusIcon() }
+            .sink { [weak self] in
+                guard let self else { return }
+                self.updateStatusIcon()
+                self.settingsWindow?.title = Words(language: self.store.language).settings
+            }
     }
 
     private func updateStatusIcon() {
@@ -64,10 +68,13 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func makeSettingsWindow() -> NSWindow {
-        let content = SettingsView(store: store).frame(minWidth: 560, minHeight: 380)
+        let content = SettingsView(store: store, model: SettingsModel(store: store)).frame(minWidth: 680, minHeight: 480)
         let window = NSWindow(contentViewController: NSHostingController(rootView: content))
-        window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
-        window.setContentSize(NSSize(width: 640, height: 420))
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+        // A coluna lateral ocupa a altura toda, por baixo dos botões da janela.
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.setContentSize(NSSize(width: 760, height: 620))
         window.isReleasedWhenClosed = false
         window.isRestorable = false
         window.center()
