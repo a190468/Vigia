@@ -1,0 +1,95 @@
+import Foundation
+
+struct ReleaseNote: Identifiable {
+    /// Nome de um SF Symbol disponível no macOS 13.
+    let symbol: String
+    let title: (pt: String, en: String)
+    let detail: (pt: String, en: String)
+    var id: String { title.pt }
+}
+
+/// Novidades de cada versão, da mais nova para a mais antiga.
+/// Ao mudar `CFBundleShortVersionString` no AppInfo.plist, inclua a versão aqui.
+struct Release: Identifiable {
+    let version: String
+    let date: DateComponents
+    let title: (pt: String, en: String)
+    /// Resumo em tópicos, para a tela Sobre.
+    let changes: (pt: [String], en: [String])
+    /// Novidades detalhadas, para a janela Novidades.
+    let notes: [ReleaseNote]
+    var id: String { version }
+
+    static var recent: ArraySlice<Release> { all.prefix(3) }
+
+    static let all = [
+        Release(
+            version: "0.2.0",
+            date: DateComponents(year: 2026, month: 12, day: 26),
+            title: ("Ajustes em duas colunas", "Two-column settings"),
+            changes: (
+                ["Serviços à esquerda e edição à direita, na mesma janela.",
+                 "Aviso no serviço em falha, com botão para verificar na hora.",
+                 "Confirmação antes de remover um serviço ou sair de uma edição não salva."],
+                ["Services on the left and editing on the right, in the same window.",
+                 "Failing services show an alert with a button to check right away.",
+                 "Confirmation before removing a service or leaving unsaved edits."]
+            ),
+            notes: [
+                ReleaseNote(
+                    symbol: "sidebar.left",
+                    title: ("Ajustes em duas colunas", "Two-column settings"),
+                    detail: ("Lista de serviços à esquerda, dados do selecionado à direita.",
+                             "Service list on the left, details of the selected one on the right.")
+                ),
+                ReleaseNote(
+                    symbol: "arrow.clockwise",
+                    title: ("Verificar agora", "Check now"),
+                    detail: ("Um serviço em falha pode ser verificado sozinho, sem esperar o intervalo.",
+                             "A failing service can be checked on its own, without waiting for the interval.")
+                ),
+                ReleaseNote(
+                    symbol: "checkmark.shield",
+                    title: ("Confirmação antes de perder dados", "Confirmation before losing data"),
+                    detail: ("O app pergunta antes de remover um serviço ou de trocar de tela com uma edição não salva.",
+                             "The app asks before removing a service or leaving a screen with unsaved edits.")
+                )
+            ]
+        ),
+        Release(
+            version: "0.1.0",
+            date: DateComponents(year: 2026, month: 12, day: 26),
+            title: ("Primeira versão", "First version"),
+            changes: (
+                ["Monitoramento por ping, porta TCP e serviço Bonjour.",
+                 "Ícone na barra de menus indica se está tudo OK ou se há falha."],
+                ["Monitoring by ping, TCP port and Bonjour service.",
+                 "Menu bar icon shows whether everything is OK or something failed."]
+            ),
+            notes: [
+                ReleaseNote(
+                    symbol: "network",
+                    title: ("Três tipos de verificação", "Three types of check"),
+                    detail: ("IP por ping, porta TCP e serviço Bonjour.",
+                             "IP by ping, TCP port and Bonjour service.")
+                ),
+                ReleaseNote(
+                    symbol: "checkmark.circle",
+                    title: ("Ícone com estado", "Status icon"),
+                    detail: ("A barra de menus mostra se está tudo OK ou se há falha. Sem resultado, o radar fica sem selo.",
+                             "The menu bar shows whether everything is OK or something failed. With no result yet, the radar has no badge.")
+                ),
+                ReleaseNote(
+                    symbol: "timer",
+                    title: ("Intervalo configurável", "Configurable interval"),
+                    detail: ("De 1 a 60 minutos, começando em 10.", "From 1 to 60 minutes, starting at 10.")
+                ),
+                ReleaseNote(
+                    symbol: "globe",
+                    title: ("Português e inglês", "Portuguese and English"),
+                    detail: ("O idioma é escolhido em Ajustes.", "Choose the language in Settings.")
+                )
+            ]
+        )
+    ]
+}

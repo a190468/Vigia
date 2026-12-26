@@ -2,9 +2,10 @@ import SwiftUI
 
 struct MenuPopover: View {
     @ObservedObject var store: MonitorStore
+    let onOpenNews: () -> Void
     let onOpenSettings: () -> Void
-    @State private var showingNews = false
-    @State private var showingAbout = false
+    let onOpenFeedback: () -> Void
+    let onOpenAbout: () -> Void
 
     private var words: Words { Words(language: store.language) }
 
@@ -46,18 +47,17 @@ struct MenuPopover: View {
             .padding(.vertical, 10)
 
             Divider()
-            Button { showingNews = true } label: { menuRow(words.news, icon: "sparkles") }
+            Button(action: onOpenNews) { menuRow(words.news, icon: "sparkles") }
             Divider()
             Button(action: onOpenSettings) { menuRow(words.settings, icon: "gearshape") }
             Divider()
-            Button { showingAbout = true } label: { menuRow(words.about, icon: "info.circle") }
+            Button(action: onOpenFeedback) { menuRow(words.feedback, icon: "ladybug") }
+            Button(action: onOpenAbout) { menuRow(words.about, icon: "info.circle") }
             Button { NSApp.terminate(nil) } label: { menuRow(words.quit, icon: "power") }
         }
         .buttonStyle(.plain)
         .padding(14)
         .frame(width: 300)
-        .sheet(isPresented: $showingNews) { InfoSheet(title: words.news, bodyText: words.newsBody) }
-        .sheet(isPresented: $showingAbout) { InfoSheet(title: words.about, bodyText: "NetScanner\n\(words.aboutBody)") }
     }
 
     private func menuRow(_ title: String, icon: String) -> some View {
@@ -72,20 +72,6 @@ struct MenuPopover: View {
     }
 }
 
-struct InfoSheet: View {
-    let title: String
-    let bodyText: String
-    @Environment(\.dismiss) private var dismiss
-    var body: some View {
-        VStack(spacing: 16) {
-            Text(title).font(.title2.weight(.semibold))
-            Text(bodyText).multilineTextAlignment(.center).foregroundStyle(.secondary)
-            Button("OK") { dismiss() }.keyboardShortcut(.defaultAction)
-        }
-        .padding(28).frame(minWidth: 340, minHeight: 160)
-    }
-}
-
 struct Words {
     let language: String
     var english: Bool { language == "en" }
@@ -95,14 +81,13 @@ struct Words {
     var interval: String { english ? "Check interval" : "Intervalo" }
     var news: String { english ? "What's New…" : "Novidades…" }
     var settings: String { english ? "Settings…" : "Ajustes…" }
+    var feedback: String { english ? "Problem or Suggestion…" : "Problema ou sugestão…" }
     var about: String { english ? "About" : "Sobre" }
     var quit: String { english ? "Quit" : "Sair" }
     var ok: String { "OK" }
     var failed: String { english ? "Issue" : "Falha" }
     var checking: String { english ? "Checking" : "Verificando" }
     var waiting: String { english ? "Waiting" : "Aguardando" }
-    var newsBody: String { english ? "The first NetScanner build is ready for network monitoring." : "A primeira versão do NetScanner está pronta para monitoramento de rede." }
-    var aboutBody: String { english ? "A menu bar utility for monitoring local network services." : "Utilitário da barra de menus para monitorar serviços da rede local." }
     func statusDescription(_ status: OverallStatus, failed: [String]) -> String {
         switch status {
         case .inactive: return english ? "NetScanner: monitoring inactive" : "NetScanner: monitoramento inativo"

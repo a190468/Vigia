@@ -22,6 +22,10 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private let popover = NSPopover()
     private var settingsWindow: NSWindow?
+    private var aboutWindow: NSWindow?
+    private var newsWindow: NSWindow?
+    private var feedbackWindow: NSWindow?
+    private let newsModel = NewsModel()
     private var storeObserver: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -35,9 +39,13 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
         statusItem = item
         popover.behavior = .transient
         popover.contentSize = NSSize(width: 300, height: 310)
-        popover.contentViewController = NSHostingController(rootView: MenuPopover(store: store) { [weak self] in
-            self?.showSettings(nil)
-        })
+        popover.contentViewController = NSHostingController(rootView: MenuPopover(
+            store: store,
+            onOpenNews: { [weak self] in self?.showNews() },
+            onOpenSettings: { [weak self] in self?.showSettings(nil) },
+            onOpenFeedback: { [weak self] in self?.showFeedback() },
+            onOpenAbout: { [weak self] in self?.showAbout() }
+        ))
         updateStatusIcon()
         // objectWillChange dispara antes da mudança; o despacho assíncrono lê o valor já atualizado.
         storeObserver = store.objectWillChange
@@ -45,7 +53,11 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
             .sink { [weak self] in
                 guard let self else { return }
                 self.updateStatusIcon()
-                self.settingsWindow?.title = Words(language: self.store.language).settings
+                let words = Words(language: self.store.language)
+                self.settingsWindow?.title = words.settings
+                self.aboutWindow?.title = words.aboutTitle
+                self.newsWindow?.title = words.newsTitle
+                self.feedbackWindow?.title = words.feedbackTitle
             }
     }
 
@@ -75,6 +87,79 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.setContentSize(NSSize(width: 760, height: 620))
+        window.isReleasedWhenClosed = false
+        window.isRestorable = false
+        window.center()
+        return window
+    }
+
+    private func showAbout() {
+        popover.performClose(nil)
+        let window = aboutWindow ?? makeAboutWindow()
+        aboutWindow = window
+        window.title = Words(language: store.language).aboutTitle
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    private func makeAboutWindow() -> NSWindow {
+        let controller = NSHostingController(rootView: AboutView(store: store) { [weak self] in
+            self?.aboutWindow?.performClose(nil)
+        })
+        // A janela acompanha a altura do conteúdo, que muda com o idioma.
+        controller.sizingOptions = [.preferredContentSize]
+        let window = NSWindow(contentViewController: controller)
+        window.styleMask = [.titled, .closable]
+        window.isReleasedWhenClosed = false
+        window.isRestorable = false
+        window.center()
+        return window
+    }
+
+    private func showNews() {
+        popover.performClose(nil)
+        let window = newsWindow ?? makeNewsWindow()
+        newsWindow = window
+        // Aberta de novo, começa na versão atual; já aberta ou minimizada, mantém a seleção.
+        if !window.isVisible && !window.isMiniaturized { newsModel.selectCurrent() }
+        window.title = Words(language: store.language).newsTitle
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    private func makeNewsWindow() -> NSWindow {
+        let window = NSWindow(contentViewController: NSHostingController(rootView: NewsView(store: store, model: newsModel) { [weak self] in
+            self?.newsWindow?.performClose(nil)
+        }))
+        window.styleMask = [.titled, .closable, .miniaturizable, .fullSizeContentView]
+        // A coluna lateral ocupa a altura toda, como na janela de ajustes.
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.setContentSize(NSSize(width: 680, height: 460))
+        window.isReleasedWhenClosed = false
+        window.isRestorable = false
+        window.center()
+        return window
+    }
+
+    private func showFeedback() {
+        popover.performClose(nil)
+        // Uma janela nova a cada abertura, para não guardar o aviso ou o "Copiado" da vez anterior.
+        let window = feedbackWindow.flatMap { $0.isVisible ? $0 : nil } ?? makeFeedbackWindow()
+        feedbackWindow = window
+        window.title = Words(language: store.language).feedbackTitle
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    private func makeFeedbackWindow() -> NSWindow {
+        let controller = NSHostingController(rootView: FeedbackView(store: store) { [weak self] in
+            self?.feedbackWindow?.performClose(nil)
+        })
+        // A janela acompanha a altura do conteúdo, que muda com o idioma e com o aviso.
+        controller.sizingOptions = [.preferredContentSize]
+        let window = NSWindow(contentViewController: controller)
+        window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         window.isRestorable = false
         window.center()
