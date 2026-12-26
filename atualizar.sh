@@ -28,7 +28,7 @@ mkdir -p "$SOURCE"
 find "$SOURCE" -mindepth 1 -maxdepth 1 ! -name .build -exec rm -rf {} +
 git archive FETCH_HEAD | tar -x -C "$SOURCE"
 if ! NETSCANNER_COMMIT="$COMMIT" "$SOURCE/build-app.sh" > .build/atualizar.log 2>&1; then
-    tail -30 .build/atualizar.log >&2
+    grep -E "error:" .build/atualizar.log | tail -10 >&2 || true
     echo "A compilação falhou; o app instalado não foi alterado." >&2
     exit 1
 fi
