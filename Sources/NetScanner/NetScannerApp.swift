@@ -203,7 +203,11 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
         if popover.isShown {
             popover.performClose(sender)
         } else {
+            // Sem o foco, o macOS desenha os controles em cinza e a chave ligada parece desligada.
+            // Ativar o app não basta: com os Ajustes abertos, o foco iria para aquela janela.
+            NSApp.activate(ignoringOtherApps: true)
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            popover.contentViewController?.view.window?.makeKey()
         }
     }
 }
