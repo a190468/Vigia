@@ -21,6 +21,10 @@ struct AboutView: View {
             AboutCard {
                 InfoRow(label: words.appVersion, value: AppInfo.version)
                 Divider()
+                if let commit = AppInfo.commit {
+                    InfoRow(label: "Commit", value: commit)
+                    Divider()
+                }
                 InfoRow(label: words.system, value: words.systemRequirement(AppInfo.minimumSystem))
                 Divider()
                 InfoRow(label: words.license, value: "Apache 2.0")
@@ -118,6 +122,8 @@ enum AppInfo {
     // `swift run` executa sem Info.plist; nesse caso valem os dados da versão mais recente.
     static let shortVersion = info("CFBundleShortVersionString") ?? Release.all[0].version
     static let version = info("CFBundleVersion").map { "\(shortVersion) (\($0))" } ?? shortVersion
+    /// Incluído pelo build-app.sh; permite comparar o app com o código no GitHub.
+    static let commit = info("NetScannerCommit")
     static let minimumSystem = info("LSMinimumSystemVersion") ?? "13.0"
 
     private static func info(_ key: String) -> String? { Bundle.main.object(forInfoDictionaryKey: key) as? String }
