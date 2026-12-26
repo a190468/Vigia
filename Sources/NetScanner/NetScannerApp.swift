@@ -1,0 +1,127 @@
+import AppKit
+import Combine
+import SwiftUI
+
+// O app usa AppKit no ciclo de vida porque uma cena `Settings` do SwiftUI, sendo a única,
+// tem a janela aberta pelo macOS ao iniciar.
+@main
+enum NetScannerApp {
+    @MainActor
+    static func main() {
+        let app = NSApplication.shared
+        let delegate = NetScannerApplicationDelegate()
+        app.delegate = delegate
+        app.setActivationPolicy(.accessory)
+        withExtendedLifetime(delegate) { app.run() }
+    }
+}
+
+@MainActor
+final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
+    private let store = MonitorStore.shared
+    private var statusItem: NSStatusItem?
+    private let popover = NSPopover()
+    private var settingsWindow: NSWindow?
+    private var storeObserver: AnyCancellable?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.mainMenu = makeMainMenu()
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        if let button = item.button {
+            button.imagePosition = .imageOnly
+            button.target = self
+            button.action = #selector(togglePopover(_:))
+        }
+        statusItem = item
+        popover.behavior = .transient
+        popover.contentSize = NSSize(width: 300, height: 310)
+        popover.contentViewController = NSHostingController(rootView: MenuPopover(store: store) { [weak self] in
+            self?.showSettings(nil)
+        })
+        updateStatusIcon()
+        // objectWillChange dispara antes da mudança; o despacho assíncrono lê o valor já atualizado.
+        storeObserver = store.objectWillChange
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] in self?.updateStatusIcon() }
+    }
+
+    private func updateStatusIcon() {
+        guard let button = statusItem?.button else { return }
+        let status = store.overallStatus
+        let description = Words(language: store.language).statusDescription(status, failed: store.failedMonitors.map(\.name))
+        button.image = StatusIcon.image(for: status)
+        button.toolTip = description
+        button.setAccessibilityLabel(description)
+    }
+
+    @objc private func showSettings(_ sender: Any?) {
+        popover.performClose(sender)
+        let window = settingsWindow ?? makeSettingsWindow()
+        settingsWindow = window
+        window.title = Words(language: store.language).settings
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(sender)
+    }
+
+    private func makeSettingsWindow() -> NSWindow {
+        let content = SettingsView(store: store).frame(minWidth: 560, minHeight: 380)
+        let window = NSWindow(contentViewController: NSHostingController(rootView: content))
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        window.setContentSize(NSSize(width: 640, height: 420))
+        window.isReleasedWhenClosed = false
+        window.isRestorable = false
+        window.center()
+        return window
+    }
+
+    /// Menu mínimo para manter os atalhos de teclado (copiar, colar, fechar) na janela de ajustes.
+    private func makeMainMenu() -> NSMenu {
+        let main = NSMenu()
+        func add(_ title: String, _ items: [NSMenuItem]) {
+            let menu = NSMenu(title: title)
+            items.forEach(menu.addItem)
+            let item = NSMenuItem()
+            item.submenu = menu
+            main.addItem(item)
+        }
+        let settings = NSMenuItem(title: "Ajustes…", action: #selector(showSettings(_:)), keyEquivalent: ",")
+        settings.target = self
+        let redo = NSMenuItem(title: "Refazer", action: Selector(("redo:")), keyEquivalent: "z")
+        redo.keyEquivalentModifierMask = [.command, .shift]
+        add("NetScanner", [
+            settings,
+            NSMenuItem(title: "Sair", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        ])
+        add("Editar", [
+            NSMenuItem(title: "Desfazer", action: Selector(("undo:")), keyEquivalent: "z"),
+            redo,
+            NSMenuItem(title: "Recortar", action: #selector(NSText.cut(_:)), keyEquivalent: "x"),
+            NSMenuItem(title: "Copiar", action: #selector(NSText.copy(_:)), keyEquivalent: "c"),
+            NSMenuItem(title: "Colar", action: #selector(NSText.paste(_:)), keyEquivalent: "v"),
+            NSMenuItem(title: "Selecionar Tudo", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        ])
+        add("Janela", [
+            NSMenuItem(title: "Fechar", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        ])
+        return main
+    }
+
+    @objc private func togglePopover(_ sender: Any?) {
+        guard let button = statusItem?.button else { return }
+        if popover.isShown {
+            popover.performClose(sender)
+        } else {
+            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        }
+    }
+}
+
+enum AppIcon {
+    static let image: NSImage = {
+        guard let url = Bundle.module.url(forResource: "AppIcon", withExtension: "png"),
+              let image = NSImage(contentsOf: url) else {
+            return NSImage(systemSymbolName: "dot.radiowaves.left.and.right", accessibilityDescription: "NetScanner")!
+        }
+        return image
+    }()
+}

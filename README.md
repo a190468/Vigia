@@ -1,2 +1,37 @@
 # NetScanner
-app para mac na barra superior que monitora IP's, serviços e portas que eu definir.
+
+Aplicativo nativo de barra de menus para macOS, escrito em Swift e SwiftUI.
+
+## Executar
+
+Requer macOS 13 ou posterior e Swift 6.
+
+```sh
+swift run
+```
+
+Para montar um aplicativo `.app` com a declaração de uso da rede local:
+
+```sh
+./build-app.sh
+open build/NetScanner.app
+```
+
+## O que já está implementado
+
+- Ícone monocromático na barra de menus: radar com selo de confirmação (tudo OK), disco com exclamação (falha) ou radar simples (inativo ou aguardando).
+- Pop-up na barra de menus com estado geral verde, vermelho ou cinza.
+- Monitoramento de IP via ping, porta TCP e serviço Bonjour.
+- Cadastro, edição, remoção e habilitação individual de verificações.
+- Intervalo configurável, iniciado em 10 minutos.
+- Preferência de idioma Português (Brasil) ou inglês.
+- Persistência local das configurações.
+
+Tipos Bonjour podem ser informados como `_ipp._tcp`, `_airplay._tcp`, `_googlecast._tcp`, `_smb._tcp`, `_afpovertcp._tcp`, `_ssh._tcp`, `_http._tcp`, `_hap._tcp` ou `_matter._tcp`.
+
+## Estrutura
+
+- `Sources/NetScanner/`: código Swift.
+- `Sources/NetScanner/Resources/AppIcon.png`: ícone de radar selecionado.
+- `AppInfo.plist`: metadados do aplicativo e descrição do acesso à rede local.
+- `build-app.sh`: montagem do bundle `.app`.
