@@ -17,6 +17,14 @@ Para montar um aplicativo `.app` com a declaração de uso da rede local:
 open build/NetScanner.app
 ```
 
+Para instalar em Aplicativos, ou atualizar com o que está no `main` do GitHub:
+
+```sh
+./atualizar.sh
+```
+
+O comando não mexe nos arquivos nem no branch desta pasta. Se o app instalado estiver aberto, ele é fechado e reaberto. O commit instalado aparece na tela Sobre.
+
 ## O que já está implementado
 
 - Ícone monocromático na barra de menus: radar com selo de confirmação (tudo OK), disco com exclamação (falha) ou radar simples (inativo ou aguardando).
@@ -30,7 +38,7 @@ open build/NetScanner.app
 - Persistência local das configurações.
 - Janela Novidades com o histórico por versão: versões à esquerda, o que mudou em cada uma à direita (lista em `Release.swift`).
 - Tela "Problema ou sugestão…" no menu, que abre um rascunho de e-mail já com as versões do app e do macOS ou copia o endereço de contato.
-- Janela Sobre com versão, requisito de sistema, licença e novidades das 3 últimas versões (lista em `Release.swift`).
+- Janela Sobre com versão, commit, requisito de sistema, licença e novidades das 3 últimas versões (lista em `Release.swift`).
 
 Tipos Bonjour podem ser informados como `_ipp._tcp`, `_airplay._tcp`, `_googlecast._tcp`, `_smb._tcp`, `_afpovertcp._tcp`, `_ssh._tcp`, `_http._tcp`, `_hap._tcp` ou `_matter._tcp`.
 
@@ -39,4 +47,5 @@ Tipos Bonjour podem ser informados como `_ipp._tcp`, `_airplay._tcp`, `_googleca
 - `Sources/NetScanner/`: código Swift.
 - `Sources/NetScanner/Resources/AppIcon.png`: ícone de radar selecionado.
 - `AppInfo.plist`: metadados do aplicativo e descrição do acesso à rede local.
-- `build-app.sh`: montagem do bundle `.app`.
+- `build-app.sh`: montagem e assinatura do bundle `.app`.
+- `atualizar.sh`: instala ou atualiza o app em Aplicativos a partir do `main`.

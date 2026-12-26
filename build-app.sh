@@ -10,4 +10,21 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp .build/out/Products/Debug/NetScanner "$APP/Contents/MacOS/NetScanner"
 cp AppInfo.plist "$APP/Contents/Info.plist"
 cp -R .build/out/Products/Debug/NetScanner_NetScanner.bundle "$APP/Contents/Resources/NetScanner_NetScanner.bundle"
+
+# Commit mostrado na tela Sobre; "+" indica alterações ainda não commitadas.
+if [ -z "${NETSCANNER_COMMIT:-}" ] && NETSCANNER_COMMIT="$(git rev-parse --short=7 HEAD 2>/dev/null)"; then
+    [ -z "$(git status --porcelain -- Sources Package.swift AppInfo.plist build-app.sh)" ] || NETSCANNER_COMMIT="$NETSCANNER_COMMIT+"
+fi
+if [ -n "${NETSCANNER_COMMIT:-}" ]; then
+    plutil -insert NetScannerCommit -string "$NETSCANNER_COMMIT" "$APP/Contents/Info.plist"
+fi
+
+# Assinar sempre com o mesmo certificado mantém a identidade do app entre versões.
+# O macOS usa essa identidade para lembrar permissões, como a de rede local.
+IDENTITY="$(security find-identity -v -p codesigning | awk '/"Apple Development:/ { print $2; exit }')"
+if [ -z "$IDENTITY" ]; then
+    echo "Aviso: sem certificado Apple Development; o macOS pode pedir as permissões de novo a cada versão." >&2
+    IDENTITY=-
+fi
+codesign --force --sign "$IDENTITY" "$APP"
 printf 'Built %s\n' "$APP"
