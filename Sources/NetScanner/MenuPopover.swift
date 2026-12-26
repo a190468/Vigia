@@ -3,8 +3,8 @@ import SwiftUI
 struct MenuPopover: View {
     @ObservedObject var store: MonitorStore
     let onOpenSettings: () -> Void
+    let onOpenAbout: () -> Void
     @State private var showingNews = false
-    @State private var showingAbout = false
 
     private var words: Words { Words(language: store.language) }
 
@@ -50,14 +50,13 @@ struct MenuPopover: View {
             Divider()
             Button(action: onOpenSettings) { menuRow(words.settings, icon: "gearshape") }
             Divider()
-            Button { showingAbout = true } label: { menuRow(words.about, icon: "info.circle") }
+            Button(action: onOpenAbout) { menuRow(words.about, icon: "info.circle") }
             Button { NSApp.terminate(nil) } label: { menuRow(words.quit, icon: "power") }
         }
         .buttonStyle(.plain)
         .padding(14)
         .frame(width: 300)
         .sheet(isPresented: $showingNews) { InfoSheet(title: words.news, bodyText: words.newsBody) }
-        .sheet(isPresented: $showingAbout) { InfoSheet(title: words.about, bodyText: "NetScanner\n\(words.aboutBody)") }
     }
 
     private func menuRow(_ title: String, icon: String) -> some View {
@@ -102,7 +101,6 @@ struct Words {
     var checking: String { english ? "Checking" : "Verificando" }
     var waiting: String { english ? "Waiting" : "Aguardando" }
     var newsBody: String { english ? "The first NetScanner build is ready for network monitoring." : "A primeira versão do NetScanner está pronta para monitoramento de rede." }
-    var aboutBody: String { english ? "A menu bar utility for monitoring local network services." : "Utilitário da barra de menus para monitorar serviços da rede local." }
     func statusDescription(_ status: OverallStatus, failed: [String]) -> String {
         switch status {
         case .inactive: return english ? "NetScanner: monitoring inactive" : "NetScanner: monitoramento inativo"

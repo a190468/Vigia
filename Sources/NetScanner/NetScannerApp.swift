@@ -22,6 +22,7 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private let popover = NSPopover()
     private var settingsWindow: NSWindow?
+    private var aboutWindow: NSWindow?
     private var storeObserver: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -35,9 +36,11 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
         statusItem = item
         popover.behavior = .transient
         popover.contentSize = NSSize(width: 300, height: 310)
-        popover.contentViewController = NSHostingController(rootView: MenuPopover(store: store) { [weak self] in
-            self?.showSettings(nil)
-        })
+        popover.contentViewController = NSHostingController(rootView: MenuPopover(
+            store: store,
+            onOpenSettings: { [weak self] in self?.showSettings(nil) },
+            onOpenAbout: { [weak self] in self?.showAbout() }
+        ))
         updateStatusIcon()
         // objectWillChange dispara antes da mudança; o despacho assíncrono lê o valor já atualizado.
         storeObserver = store.objectWillChange
@@ -45,7 +48,9 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
             .sink { [weak self] in
                 guard let self else { return }
                 self.updateStatusIcon()
-                self.settingsWindow?.title = Words(language: self.store.language).settings
+                let words = Words(language: self.store.language)
+                self.settingsWindow?.title = words.settings
+                self.aboutWindow?.title = words.aboutTitle
             }
     }
 
@@ -75,6 +80,29 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.setContentSize(NSSize(width: 760, height: 620))
+        window.isReleasedWhenClosed = false
+        window.isRestorable = false
+        window.center()
+        return window
+    }
+
+    private func showAbout() {
+        popover.performClose(nil)
+        let window = aboutWindow ?? makeAboutWindow()
+        aboutWindow = window
+        window.title = Words(language: store.language).aboutTitle
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    private func makeAboutWindow() -> NSWindow {
+        let controller = NSHostingController(rootView: AboutView(store: store) { [weak self] in
+            self?.aboutWindow?.performClose(nil)
+        })
+        // A janela acompanha a altura do conteúdo, que muda com o idioma.
+        controller.sizingOptions = [.preferredContentSize]
+        let window = NSWindow(contentViewController: controller)
+        window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         window.isRestorable = false
         window.center()
