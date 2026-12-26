@@ -38,9 +38,12 @@ struct MenuPopover: View {
                                 Text(monitor.targetDescription).font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer(minLength: 4)
-                            Text(statusTitle(monitor.status)).font(.caption.weight(.semibold)).foregroundStyle(color(for: monitor.status, enabled: monitor.enabled))
+                            Text(store.isBlocked(monitor) ? words.noPermission : statusTitle(monitor.status)).font(.caption.weight(.semibold)).foregroundStyle(color(for: monitor.status, enabled: monitor.enabled))
                         }
                         .padding(.vertical, 3)
+                    }
+                    if store.monitors.contains(where: store.isBlocked) {
+                        Text(words.localNetworkHint).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
@@ -88,6 +91,8 @@ struct Words {
     var failed: String { english ? "Issue" : "Falha" }
     var checking: String { english ? "Checking" : "Verificando" }
     var waiting: String { english ? "Waiting" : "Aguardando" }
+    var noPermission: String { english ? "No permission" : "Sem permissão" }
+    var localNetworkHint: String { english ? "Allow NetScanner in System Settings › Privacy & Security › Local Network." : "Permita o NetScanner em Ajustes do Sistema › Privacidade e Segurança › Rede Local." }
     func statusDescription(_ status: OverallStatus, failed: [String]) -> String {
         switch status {
         case .inactive: return english ? "NetScanner: monitoring inactive" : "NetScanner: monitoramento inativo"

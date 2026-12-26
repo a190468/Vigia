@@ -15,6 +15,11 @@ enum CheckStatus: String, Codable {
     case unknown, checking, healthy, failed
 }
 
+/// Resultado de uma verificação. `blocked` não diz nada sobre o serviço: o macOS ainda não liberou a rede local para o app.
+enum CheckOutcome: Equatable {
+    case healthy, failed, blocked
+}
+
 enum OverallStatus: Equatable {
     /// Monitoramento desligado ou nenhum serviço habilitado.
     case inactive
@@ -59,6 +64,11 @@ final class MonitorStore: ObservableObject {
     private var runningChecks: [UUID: UUID] = [:]
     /// Serviços que estavam em falha quando a verificação em curso começou.
     private var recheckingFailures: Set<UUID> = []
+
+    /// Serviços não verificados por falta da permissão de Rede Local. Fica fora da configuração salva.
+    @Published private(set) var blockedChecks: Set<UUID> = []
+    private var blockedRetry: Timer?
+    private let blockedRetryInterval: TimeInterval = 5
 
     private var timer: Timer?
     private let defaultsKey = "NetScanner.configuration.v1"
@@ -112,7 +122,13 @@ final class MonitorStore: ObservableObject {
         return monitor.status == .failed || (monitor.status == .checking && recheckingFailures.contains(monitor.id))
     }
 
+    /// Sem resultado porque falta a permissão de Rede Local.
+    func isBlocked(_ monitor: ServiceMonitor) -> Bool {
+        monitor.enabled && blockedChecks.contains(monitor.id)
+    }
+
     private func forgetResults(of id: UUID) {
+        blockedChecks.remove(id)
         lastResults[id] = nil
         runningChecks[id] = nil
         recheckingFailures.remove(id)
@@ -128,9 +144,10 @@ final class MonitorStore: ObservableObject {
         let run = UUID()
         runningChecks[id] = run
         if monitors[index].status == .failed { recheckingFailures.insert(id) }
-        monitors[index].status = .checking
+        // Nas novas tentativas por falta de permissão, mantém o aviso em vez de piscar "Verificando".
+        if !blockedChecks.contains(id) { monitors[index].status = .checking }
         Task { [weak self] in
-            let result: Bool
+            let result: CheckOutcome
             switch monitor.kind {
             case .ping: result = await NetworkCheck.ping(monitor.host)
             case .tcp: result = await NetworkCheck.tcp(monitor.host, port: monitor.port)
@@ -140,9 +157,30 @@ final class MonitorStore: ObservableObject {
                   let current = self.monitors.firstIndex(where: { $0.id == id }) else { return }
             self.runningChecks[id] = nil
             self.recheckingFailures.remove(id)
-            self.lastResults[id] = result
-            self.monitors[current].status = result ? .healthy : .failed
+            if result == .blocked {
+                self.lastResults[id] = nil
+                self.blockedChecks.insert(id)
+                self.monitors[current].status = .unknown
+                self.scheduleBlockedRetry()
+                return
+            }
+            self.blockedChecks.remove(id)
+            self.lastResults[id] = result == .healthy
+            self.monitors[current].status = result == .healthy ? .healthy : .failed
             self.monitors[current].lastChecked = Date()
+        }
+    }
+
+    /// Verifica de novo logo que a permissão for concedida, sem esperar o próximo intervalo.
+    private func scheduleBlockedRetry() {
+        guard monitoringEnabled, blockedRetry == nil else { return }
+        blockedRetry = Timer.scheduledTimer(withTimeInterval: blockedRetryInterval, repeats: false) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                self.blockedRetry = nil
+                guard self.monitoringEnabled else { return }
+                for monitor in self.monitors where self.isBlocked(monitor) { self.check(monitor) }
+            }
         }
     }
 
@@ -185,8 +223,32 @@ final class MonitorStore: ObservableObject {
 }
 
 enum NetworkCheck {
-    static func ping(_ host: String) async -> Bool {
-        await Task.detached(priority: .utility) {
+    /// O NWPath informa quando é a permissão de Rede Local, e não a rede, que impede a conexão.
+    private static func isDenied(_ path: NWPath?) -> Bool {
+        path?.unsatisfiedReason == .localNetworkDenied
+    }
+
+    /// O /sbin/ping não distingue bloqueio de falha. Uma conexão UDP informa a permissão sem enviar dados.
+    private static func isLocalNetworkDenied(for host: String) async -> Bool {
+        guard !host.isEmpty else { return false }
+        return await withCheckedContinuation { continuation in
+            let connection = NWConnection(host: NWEndpoint.Host(host), port: 9, using: .udp)
+            let gate = CompletionGate(continuation: continuation) { connection.cancel() }
+            connection.stateUpdateHandler = { [weak connection] state in
+                switch state {
+                case .waiting, .failed: gate.finish(isDenied(connection?.currentPath))
+                case .ready, .cancelled: gate.finish(false)
+                default: break
+                }
+            }
+            connection.start(queue: .global(qos: .utility))
+            DispatchQueue.global().asyncAfter(deadline: .now() + 2) { gate.finish(false) }
+        }
+    }
+
+    static func ping(_ host: String) async -> CheckOutcome {
+        if await isLocalNetworkDenied(for: host) { return .blocked }
+        let reachable = await Task.detached(priority: .utility) {
             guard !host.isEmpty else { return false }
             let process = Process()
             process.executableURL = URL(fileURLWithPath: "/sbin/ping")
@@ -196,48 +258,57 @@ enum NetworkCheck {
             do { try process.run(); process.waitUntilExit(); return process.terminationStatus == 0 }
             catch { return false }
         }.value
+        return reachable ? .healthy : .failed
     }
 
-    static func tcp(_ host: String, port: Int) async -> Bool {
-        guard let nwPort = NWEndpoint.Port(rawValue: UInt16(clamping: port)), !host.isEmpty else { return false }
+    static func tcp(_ host: String, port: Int) async -> CheckOutcome {
+        guard let nwPort = NWEndpoint.Port(rawValue: UInt16(clamping: port)), !host.isEmpty else { return .failed }
         return await withCheckedContinuation { continuation in
             let connection = NWConnection(host: NWEndpoint.Host(host), port: nwPort, using: .tcp)
             let gate = CompletionGate(continuation: continuation) { connection.cancel() }
-            connection.stateUpdateHandler = { state in
+            connection.stateUpdateHandler = { [weak connection] state in
                 switch state {
-                case .ready: gate.finish(true)
-                case .failed, .cancelled: gate.finish(false)
+                case .ready: gate.finish(.healthy)
+                case .waiting where isDenied(connection?.currentPath): gate.finish(.blocked)
+                case .failed, .cancelled: gate.finish(.failed)
                 default: break
                 }
             }
             connection.start(queue: .global(qos: .utility))
-            DispatchQueue.global().asyncAfter(deadline: .now() + 2) { gate.finish(false) }
+            DispatchQueue.global().asyncAfter(deadline: .now() + 2) { gate.finish(.failed) }
         }
     }
 
-    static func bonjour(_ type: String) async -> Bool {
+    static func bonjour(_ type: String) async -> CheckOutcome {
         await withCheckedContinuation { continuation in
             let browser = NWBrowser(for: .bonjour(type: type, domain: "local."), using: .tcp)
             let gate = CompletionGate(continuation: continuation) { browser.cancel() }
-            browser.browseResultsChangedHandler = { results, _ in if !results.isEmpty { gate.finish(true) } }
-            browser.stateUpdateHandler = { state in if case .failed = state { gate.finish(false) } }
+            browser.browseResultsChangedHandler = { results, _ in if !results.isEmpty { gate.finish(.healthy) } }
+            browser.stateUpdateHandler = { state in 
+                switch state {
+                // -65570 (kDNSServiceErr_PolicyDenied): o Bonjour informa assim a falta da permissão.
+                case .waiting(.dns(-65570)), .failed(.dns(-65570)): gate.finish(.blocked)
+                case .failed: gate.finish(.failed)
+                default: break
+                }
+            }
             browser.start(queue: .global(qos: .utility))
-            DispatchQueue.global().asyncAfter(deadline: .now() + 4) { gate.finish(false) }
+            DispatchQueue.global().asyncAfter(deadline: .now() + 4) { gate.finish(.failed) }
         }
     }
 }
 
-private final class CompletionGate: @unchecked Sendable {
+private final class CompletionGate<Outcome: Sendable>: @unchecked Sendable {
     private let lock = NSLock()
-    private var continuation: CheckedContinuation<Bool, Never>?
+    private var continuation: CheckedContinuation<Outcome, Never>?
     private let cleanup: @Sendable () -> Void
 
-    init(continuation: CheckedContinuation<Bool, Never>, cleanup: @escaping @Sendable () -> Void) {
+    init(continuation: CheckedContinuation<Outcome, Never>, cleanup: @escaping @Sendable () -> Void) {
         self.continuation = continuation
         self.cleanup = cleanup
     }
 
-    func finish(_ result: Bool) {
+    func finish(_ result: Outcome) {
         lock.lock()
         let pending = continuation
         continuation = nil
