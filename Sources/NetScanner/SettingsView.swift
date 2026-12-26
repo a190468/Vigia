@@ -91,7 +91,7 @@ private struct SettingsSidebar: View {
     }
 }
 
-private struct SidebarRow<Icon: View>: View {
+struct SidebarRow<Icon: View>: View {
     let title: String
     var subtitle: String?
     let isSelected: Bool
@@ -155,7 +155,7 @@ private struct StatusSymbol: View {
     }
 }
 
-private struct SidebarBackground: NSViewRepresentable {
+struct SidebarBackground: NSViewRepresentable {
     func makeNSView(context: Context) -> NSVisualEffectView {
         let view = NSVisualEffectView()
         view.material = .sidebar

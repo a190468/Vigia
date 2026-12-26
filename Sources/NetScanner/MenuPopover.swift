@@ -2,9 +2,9 @@ import SwiftUI
 
 struct MenuPopover: View {
     @ObservedObject var store: MonitorStore
+    let onOpenNews: () -> Void
     let onOpenSettings: () -> Void
     let onOpenAbout: () -> Void
-    @State private var showingNews = false
 
     private var words: Words { Words(language: store.language) }
 
@@ -46,7 +46,7 @@ struct MenuPopover: View {
             .padding(.vertical, 10)
 
             Divider()
-            Button { showingNews = true } label: { menuRow(words.news, icon: "sparkles") }
+            Button(action: onOpenNews) { menuRow(words.news, icon: "sparkles") }
             Divider()
             Button(action: onOpenSettings) { menuRow(words.settings, icon: "gearshape") }
             Divider()
@@ -56,7 +56,6 @@ struct MenuPopover: View {
         .buttonStyle(.plain)
         .padding(14)
         .frame(width: 300)
-        .sheet(isPresented: $showingNews) { InfoSheet(title: words.news, bodyText: words.newsBody) }
     }
 
     private func menuRow(_ title: String, icon: String) -> some View {
@@ -68,20 +67,6 @@ struct MenuPopover: View {
     }
     private func statusTitle(_ status: CheckStatus) -> String {
         switch status { case .healthy: return words.ok; case .failed: return words.failed; case .checking: return words.checking; case .unknown: return words.waiting }
-    }
-}
-
-struct InfoSheet: View {
-    let title: String
-    let bodyText: String
-    @Environment(\.dismiss) private var dismiss
-    var body: some View {
-        VStack(spacing: 16) {
-            Text(title).font(.title2.weight(.semibold))
-            Text(bodyText).multilineTextAlignment(.center).foregroundStyle(.secondary)
-            Button("OK") { dismiss() }.keyboardShortcut(.defaultAction)
-        }
-        .padding(28).frame(minWidth: 340, minHeight: 160)
     }
 }
 
@@ -100,7 +85,6 @@ struct Words {
     var failed: String { english ? "Issue" : "Falha" }
     var checking: String { english ? "Checking" : "Verificando" }
     var waiting: String { english ? "Waiting" : "Aguardando" }
-    var newsBody: String { english ? "The first NetScanner build is ready for network monitoring." : "A primeira versão do NetScanner está pronta para monitoramento de rede." }
     func statusDescription(_ status: OverallStatus, failed: [String]) -> String {
         switch status {
         case .inactive: return english ? "NetScanner: monitoring inactive" : "NetScanner: monitoramento inativo"

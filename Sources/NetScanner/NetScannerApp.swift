@@ -23,6 +23,7 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
     private let popover = NSPopover()
     private var settingsWindow: NSWindow?
     private var aboutWindow: NSWindow?
+    private var newsWindow: NSWindow?
     private var storeObserver: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -38,6 +39,7 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
         popover.contentSize = NSSize(width: 300, height: 310)
         popover.contentViewController = NSHostingController(rootView: MenuPopover(
             store: store,
+            onOpenNews: { [weak self] in self?.showNews() },
             onOpenSettings: { [weak self] in self?.showSettings(nil) },
             onOpenAbout: { [weak self] in self?.showAbout() }
         ))
@@ -51,6 +53,7 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
                 let words = Words(language: self.store.language)
                 self.settingsWindow?.title = words.settings
                 self.aboutWindow?.title = words.aboutTitle
+                self.newsWindow?.title = words.newsTitle
             }
     }
 
@@ -103,6 +106,30 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
         controller.sizingOptions = [.preferredContentSize]
         let window = NSWindow(contentViewController: controller)
         window.styleMask = [.titled, .closable]
+        window.isReleasedWhenClosed = false
+        window.isRestorable = false
+        window.center()
+        return window
+    }
+
+    private func showNews() {
+        popover.performClose(nil)
+        let window = newsWindow ?? makeNewsWindow()
+        newsWindow = window
+        window.title = Words(language: store.language).newsTitle
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    private func makeNewsWindow() -> NSWindow {
+        let window = NSWindow(contentViewController: NSHostingController(rootView: NewsView(store: store) { [weak self] in
+            self?.newsWindow?.performClose(nil)
+        }))
+        window.styleMask = [.titled, .closable, .miniaturizable, .fullSizeContentView]
+        // A coluna lateral ocupa a altura toda, como na janela de ajustes.
+        window.titlebarAppearsTransparent = true
+        window.titleVisibility = .hidden
+        window.setContentSize(NSSize(width: 680, height: 460))
         window.isReleasedWhenClosed = false
         window.isRestorable = false
         window.center()
