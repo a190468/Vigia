@@ -75,6 +75,8 @@ private struct SettingsSidebar: View {
                     }
                 }
                 .onChange(of: model.selection) { selection in proxy.scrollTo(selection) }
+                // Ao adicionar um serviço a seleção não muda, mas a linha do rascunho desce.
+                .onChange(of: store.monitors.count) { _ in proxy.scrollTo(model.selection) }
             }
 
             Divider()
@@ -196,6 +198,7 @@ private struct ServicePane: View {
     @ObservedObject var store: MonitorStore
     @ObservedObject var model: SettingsModel
     @State private var removalCandidate: ServiceMonitor?
+    @FocusState private var isNameFocused: Bool
     private var words: Words { Words(language: store.language) }
     private var isFirstService: Bool { store.monitors.isEmpty }
 
@@ -214,6 +217,10 @@ private struct ServicePane: View {
             }
             .padding(-4)
             footer
+        }
+        // Depois de adicionar um serviço, o cursor volta ao Nome para cadastrar o próximo.
+        .onChange(of: store.monitors.count) { _ in
+            if model.selection == .newService { isNameFocused = true }
         }
         .alert(words.removeTitle(removalCandidate?.name ?? ""), isPresented: isPresented($removalCandidate), presenting: removalCandidate) { monitor in
             Button(words.remove, role: .destructive) { model.remove(monitor) }
@@ -240,6 +247,7 @@ private struct ServicePane: View {
         VStack(alignment: .leading, spacing: 14) {
             FormRow(label: words.name) {
                 TextField(words.name, text: $model.draft.name, prompt: Text(words.nameExample))
+                    .focused($isNameFocused)
             }
             FormRow(label: words.checkType) {
                 Picker(words.checkType, selection: $model.draft.kind) {
