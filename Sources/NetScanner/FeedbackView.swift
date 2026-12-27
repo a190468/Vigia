@@ -13,7 +13,7 @@ struct FeedbackDraft {
 
     var url: URL? {
         let system = ProcessInfo.processInfo.operatingSystemVersion
-        let versions = "NetScanner \(AppInfo.version)\r\nmacOS \(system.majorVersion).\(system.minorVersion).\(system.patchVersion)"
+        let versions = "Vigia \(AppInfo.version)\r\nmacOS \(system.majorVersion).\(system.minorVersion).\(system.patchVersion)"
         var components = URLComponents()
         components.scheme = "mailto"
         components.path = Self.address
@@ -140,12 +140,12 @@ private extension Words {
     var close: String { english ? "Close" : "Fechar" }
     var mailFailed: String { english ? "No email app opened. The address was copied: paste it in the email you use." : "Nenhum app de e-mail abriu. O endereço foi copiado: cole no e-mail que você usa." }
     func versionsIncluded(_ version: String) -> String {
-        english ? "The NetScanner (\(version)) and macOS versions are already in the email text." : "As versões do NetScanner (\(version)) e do macOS já vão no texto do e-mail."
+        english ? "The Vigia (\(version)) and macOS versions are already in the email text." : "As versões do Vigia (\(version)) e do macOS já vão no texto do e-mail."
     }
     func subject(_ kind: FeedbackDraft.Kind) -> String {
         switch kind {
-        case .problem: return english ? "NetScanner: problem" : "NetScanner: problema"
-        case .suggestion: return english ? "NetScanner: suggestion" : "NetScanner: sugestão"
+        case .problem: return english ? "Vigia: problem" : "Vigia: problema"
+        case .suggestion: return english ? "Vigia: suggestion" : "Vigia: sugestão"
         }
     }
     func prompts(_ kind: FeedbackDraft.Kind) -> [String] {

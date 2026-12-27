@@ -12,7 +12,7 @@ struct AboutView: View {
                 .frame(width: 60, height: 60)
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .accessibilityHidden(true)
-            Text("NetScanner").font(.title2.weight(.bold)).padding(.top, 14)
+            Text("Vigia").font(.title2.weight(.bold)).padding(.top, 14)
             Text(words.aboutBody)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -84,7 +84,7 @@ enum AppInfo {
 }
 
 extension Words {
-    var aboutTitle: String { english ? "About NetScanner" : "Sobre o NetScanner" }
+    var aboutTitle: String { english ? "About Vigia" : "Sobre o Vigia" }
 }
 
 private extension Words {

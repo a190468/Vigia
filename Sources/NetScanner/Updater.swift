@@ -35,7 +35,7 @@ struct UpdateSource: Sendable {
         let source = self
         try await Task.detached(priority: .userInitiated) {
             // Arquivo em vez de pipe: o script continua escrevendo depois que o app fecha.
-            let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/NetScanner-atualizacao.log")
+            let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Vigia-atualizacao.log")
             try Data().write(to: url)
             let log = try FileHandle(forWritingTo: url)
             defer { try? log.close() }
@@ -46,13 +46,22 @@ struct UpdateSource: Sendable {
         }.value
     }
 
+    /// Até a 0.2.0 o app se chamava NetScanner, e o script daquela versão ainda instala com esse nome de arquivo.
+    /// Aqui o app se renomeia: no sucesso, o script o fecha e abre o Vigia.app. Se falhar, segue com o nome antigo.
+    func finishRename(from bundle: Bundle = .main) {
+        guard bundle.bundleURL.lastPathComponent == "NetScanner.app" else { return }
+        let process = process(["--renomear"], output: FileHandle.nullDevice, errors: FileHandle.nullDevice)
+        guard (try? process.run()) != nil else { return }
+        process.waitUntilExit()
+    }
+
     private struct Failure: Error {}
 
     private func process(_ arguments: [String], output: Any, errors: Any) -> Process {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/bin/sh")
         process.arguments = [script.path] + arguments
-        process.environment = ProcessInfo.processInfo.environment.merging(["NETSCANNER_DEST": applications.path]) { $1 }
+        process.environment = ProcessInfo.processInfo.environment.merging(["VIGIA_DEST": applications.path]) { $1 }
         process.currentDirectoryURL = URL(fileURLWithPath: "/")
         process.standardInput = FileHandle.nullDevice
         process.standardOutput = output
@@ -152,7 +161,7 @@ private extension Words {
     var updateAvailable: String { english ? "New version available" : "Nova versão disponível" }
     var updateNow: String { english ? "Update" : "Atualizar" }
     var updating: String { english ? "Updating…" : "Atualizando…" }
-    var updatingDetail: String { english ? "NetScanner will reopen when it's done." : "O NetScanner reabre ao terminar." }
+    var updatingDetail: String { english ? "Vigia will reopen when it's done." : "O Vigia reabre ao terminar." }
     var updateFailed: String { english ? "Couldn't update" : "Não foi possível atualizar" }
     var updateFailedDetail: String { english ? "The current version is still working." : "A versão atual continua funcionando." }
     var tryAgain: String { english ? "Try Again" : "Tentar de novo" }

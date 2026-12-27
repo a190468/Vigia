@@ -14,7 +14,7 @@ struct MenuPopover: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
                 Image(nsImage: AppIcon.image).resizable().frame(width: 30, height: 30).clipShape(RoundedRectangle(cornerRadius: 7))
-                Text("NetScanner").font(.title3.weight(.semibold))
+                Text("Vigia").font(.title3.weight(.semibold))
                 Spacer()
                 Circle().fill(Color(nsColor: store.overallColor)).frame(width: 10, height: 10)
             }
@@ -94,13 +94,13 @@ struct Words {
     var checking: String { english ? "Checking" : "Verificando" }
     var waiting: String { english ? "Waiting" : "Aguardando" }
     var noPermission: String { english ? "No permission" : "Sem permissão" }
-    var localNetworkHint: String { english ? "Allow NetScanner in System Settings › Privacy & Security › Local Network." : "Permita o NetScanner em Ajustes do Sistema › Privacidade e Segurança › Rede Local." }
+    var localNetworkHint: String { english ? "Allow Vigia in System Settings › Privacy & Security › Local Network." : "Permita o Vigia em Ajustes do Sistema › Privacidade e Segurança › Rede Local." }
     func statusDescription(_ status: OverallStatus, failed: [String]) -> String {
         switch status {
-        case .inactive: return english ? "NetScanner: monitoring inactive" : "NetScanner: monitoramento inativo"
-        case .pending: return english ? "NetScanner: waiting for results" : "NetScanner: aguardando resultados"
-        case .healthy: return english ? "NetScanner: all services OK" : "NetScanner: todos os serviços OK"
-        case .failed: return (english ? "NetScanner: issue with " : "NetScanner: falha em ") + failed.joined(separator: ", ")
+        case .inactive: return english ? "Vigia: monitoring inactive" : "Vigia: monitoramento inativo"
+        case .pending: return english ? "Vigia: waiting for results" : "Vigia: aguardando resultados"
+        case .healthy: return english ? "Vigia: all services OK" : "Vigia: todos os serviços OK"
+        case .failed: return (english ? "Vigia: issue with " : "Vigia: falha em ") + failed.joined(separator: ", ")
         }
     }
     func minutes(_ value: Int) -> String { english ? "\(value) min" : "\(value) min" }
