@@ -34,10 +34,10 @@ if ! NETSCANNER_COMMIT="$COMMIT" "$SOURCE/build-app.sh" > .build/atualizar.log 2
 fi
 codesign --verify --strict "$SOURCE/build/NetScanner.app"
 
-# Copia antes de trocar, para nunca deixar um app pela metade em Aplicativos.
+# Move antes de trocar: nunca deixa um app pela metade em Aplicativos nem uma segunda cópia na pasta de compilação.
 NEW="$DEST.novo"
 rm -rf "$NEW"
-cp -R "$SOURCE/build/NetScanner.app" "$NEW"
+mv "$SOURCE/build/NetScanner.app" "$NEW"
 
 pids() { ps -axo pid=,comm= | awk -v bin="$BIN" '{ pid = $1; sub(/^ *[0-9]+ /, ""); if ($0 == bin) print pid }'; }
 for pid in $(pids); do kill "$pid"; done
