@@ -2,6 +2,8 @@
 
 Aplicativo nativo de barra de menus para macOS, escrito em Swift e SwiftUI.
 
+[Assista à apresentação em vídeo](https://github.com/a190468/Vigia/releases/download/v0.4.0/vigia-apresentacao.mp4) (1 minuto, sem som).
+
 ## Instalar
 
 Baixe o DMG na página da [versão mais nova](https://github.com/a190468/Vigia/releases/latest) e siga o [manual de instalação](docs/instalacao.md) ([in English](docs/install.md)). O app não é verificado pela Apple, e o manual mostra como liberar a primeira abertura.
