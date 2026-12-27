@@ -6,7 +6,7 @@ import SwiftUI
 struct FeedbackDraft {
     enum Kind { case problem, suggestion }
 
-    static let address = "contato@example.com"
+    static let address = "app.a190468@gmail.com"
 
     let kind: Kind
     let words: Words
