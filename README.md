@@ -38,7 +38,7 @@ O comando não mexe nos arquivos nem no branch desta pasta. Se o app instalado e
 - Persistência local das configurações.
 - Janela Novidades com o histórico por versão: versões à esquerda, o que mudou em cada uma à direita (lista em `Release.swift`).
 - Tela "Problema ou sugestão…" no menu, que abre um rascunho de e-mail já com as versões do app e do macOS ou copia o endereço de contato.
-- Janela Sobre com versão, commit, requisito de sistema, licença e novidades das 3 últimas versões (lista em `Release.swift`).
+- Janela Sobre com versão, commit, requisito de sistema e licença.
 
 Tipos Bonjour podem ser informados como `_ipp._tcp`, `_airplay._tcp`, `_googlecast._tcp`, `_smb._tcp`, `_afpovertcp._tcp`, `_ssh._tcp`, `_http._tcp`, `_hap._tcp` ou `_matter._tcp`.
 
