@@ -29,7 +29,7 @@ O app instalado também faz isso sozinho: ao iniciar, compara o seu commit com o
 
 ## O que já está implementado
 
-- Ícone monocromático na barra de menus: radar com selo de confirmação (tudo OK), disco com exclamação (falha) ou radar simples (inativo ou aguardando).
+- Ícone monocromático na barra de menus: escotilha com selo de confirmação (tudo OK), disco com exclamação (falha) ou escotilha simples (inativo ou aguardando).
 - Pop-up na barra de menus com estado geral verde, vermelho ou cinza.
 - Aviso de versão mais nova ao iniciar, com botão para atualizar.
 - Monitoramento de IP via ping, porta TCP e serviço Bonjour.
@@ -48,7 +48,8 @@ Tipos Bonjour podem ser informados como `_ipp._tcp`, `_airplay._tcp`, `_googleca
 ## Estrutura
 
 - `Sources/NetScanner/`: código Swift.
-- `Sources/NetScanner/Resources/AppIcon.png`: ícone de radar selecionado.
+- `Sources/NetScanner/Resources/AppIcon.png`: ícone de escotilha usado dentro do app.
+- `AppIcon.icns`: o mesmo ícone, para o Finder e os Ajustes do Sistema.
 - `AppInfo.plist`: metadados do aplicativo e descrição do acesso à rede local.
 - `build-app.sh`: montagem e assinatura do bundle `.app`.
 - `atualizar.sh`: verifica, instala ou atualiza o app em Aplicativos a partir do `main`. Vai dentro do app, que o chama por `Updater.swift`.
