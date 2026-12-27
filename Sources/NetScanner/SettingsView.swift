@@ -8,10 +8,10 @@ struct SettingsView: View {
     var body: some View {
         HStack(spacing: 0) {
             SettingsSidebar(store: store, model: model)
-                .frame(width: 236)
+                .frame(width: 248)
                 .background(SidebarBackground().ignoresSafeArea())
             Divider().ignoresSafeArea()
-            detail
+            ServicePane(store: store, model: model)
                 .padding(.horizontal, 28)
                 .padding(.top, 8)
                 .padding(.bottom, 20)
@@ -22,14 +22,6 @@ struct SettingsView: View {
             Button(words.discard, role: .destructive) { model.discardAndSelect(target) }
             Button(words.keepEditing, role: .cancel) {}
         } message: { _ in Text(words.unsavedMessage) }
-    }
-
-    @ViewBuilder private var detail: some View {
-        if model.selection == .general {
-            GeneralPane(store: store)
-        } else {
-            ServicePane(store: store, model: model)
-        }
     }
 
     private var unsavedTitle: String {
@@ -46,15 +38,11 @@ private struct SettingsSidebar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SidebarRow(title: words.general, isSelected: model.selection == .general) {
-                Image(systemName: "slider.horizontal.3").foregroundStyle(.secondary)
-            } action: { model.select(.general) }
-
             Text(words.services)
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.horizontal, 10).padding(.top, 14).padding(.bottom, 6)
+                .padding(.horizontal, 10).padding(.top, 8).padding(.bottom, 6)
 
             ScrollViewReader { proxy in
                 ScrollView {
@@ -80,16 +68,41 @@ private struct SettingsSidebar: View {
             }
 
             Divider()
-            HStack {
-                Text(words.monitoring).fontWeight(.medium)
-                Spacer()
-                Toggle(words.monitoring, isOn: $store.monitoringEnabled).labelsHidden().toggleStyle(.switch).controlSize(.small)
+            VStack(spacing: 10) {
+                SidebarSetting(label: words.monitoring) {
+                    Toggle(words.monitoring, isOn: $store.monitoringEnabled).toggleStyle(.switch).controlSize(.small)
+                }
+                SidebarSetting(label: words.interval) {
+                    Picker(words.interval, selection: $store.intervalMinutes) {
+                        ForEach([1, 5, 10, 15, 30, 60], id: \.self) { value in Text(words.minutes(value)).tag(value) }
+                    }
+                }
+                SidebarSetting(label: words.languageLabel) {
+                    Picker(words.languageLabel, selection: $store.language) {
+                        Text("Português (Brasil)").tag("pt-BR")
+                        Text("English").tag("en")
+                    }
+                }
             }
             .padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 2)
         }
         .padding(.horizontal, 10)
         .padding(.top, 8)
         .padding(.bottom, 10)
+    }
+}
+
+/// Ajuste geral no rodapé da coluna, sempre visível.
+private struct SidebarSetting<Control: View>: View {
+    let label: String
+    @ViewBuilder let control: Control
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(label).fontWeight(.medium)
+            Spacer(minLength: 0)
+            control.labelsHidden().fixedSize()
+        }
     }
 }
 
@@ -167,32 +180,6 @@ struct SidebarBackground: NSViewRepresentable {
 }
 
 // MARK: - Painel direito
-
-private struct GeneralPane: View {
-    @ObservedObject var store: MonitorStore
-    private var words: Words { Words(language: store.language) }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            PaneTitle(text: words.general)
-            VStack(alignment: .leading, spacing: 14) {
-                FormRow(label: words.interval) {
-                    Picker(words.interval, selection: $store.intervalMinutes) {
-                        ForEach([1, 5, 10, 15, 30, 60], id: \.self) { value in Text(words.minutes(value)).tag(value) }
-                    }
-                    .labelsHidden().frame(width: 110)
-                }
-                FormRow(label: words.languageLabel) {
-                    Picker(words.languageLabel, selection: $store.language) {
-                        Text("Português (Brasil)").tag("pt-BR")
-                        Text("English").tag("en")
-                    }
-                    .labelsHidden().frame(width: 180)
-                }
-            }
-        }
-    }
-}
 
 private struct ServicePane: View {
     @ObservedObject var store: MonitorStore
@@ -369,7 +356,6 @@ private func isPresented<Value>(_ item: Binding<Value?>) -> Binding<Bool> {
 }
 
 private extension Words {
-    var general: String { english ? "General" : "Geral" }
     var services: String { english ? "Services" : "Serviços" }
     var newService: String { english ? "New service" : "Novo serviço" }
     var notSavedYet: String { english ? "Not saved yet" : "Ainda não salvo" }
