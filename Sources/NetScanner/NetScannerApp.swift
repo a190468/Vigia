@@ -30,6 +30,7 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
     private var storeObserver: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        UpdateSource.installed()?.finishRename()
         NSApp.mainMenu = makeMainMenu()
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = item.button {
@@ -183,7 +184,7 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
         settings.target = self
         let redo = NSMenuItem(title: "Refazer", action: Selector(("redo:")), keyEquivalent: "z")
         redo.keyEquivalentModifierMask = [.command, .shift]
-        add("NetScanner", [
+        add("Vigia", [
             settings,
             NSMenuItem(title: "Sair", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         ])
@@ -221,7 +222,7 @@ enum AppIcon {
     static let image: NSImage = {
         guard let url = Bundle.module.url(forResource: "AppIcon", withExtension: "png"),
               let image = NSImage(contentsOf: url) else {
-            return NSImage(systemSymbolName: "dot.radiowaves.left.and.right", accessibilityDescription: "NetScanner")!
+            return NSImage(systemSymbolName: "dot.radiowaves.left.and.right", accessibilityDescription: "Vigia")!
         }
         return image
     }()

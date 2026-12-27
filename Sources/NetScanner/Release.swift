@@ -21,8 +21,14 @@ struct Release: Identifiable {
         Release(
             version: "0.3.0",
             date: DateComponents(year: 2026, month: 12, day: 26),
-            title: ("Aviso de versão nova", "New version notice"),
+            title: ("Novo nome: Vigia", "New name: Vigia"),
             notes: [
+                ReleaseNote(
+                    symbol: "eye",
+                    title: ("Novo nome: Vigia", "New name: Vigia"),
+                    detail: ("O NetScanner agora se chama Vigia. Os serviços e os ajustes continuam os mesmos.",
+                             "NetScanner is now called Vigia. Your services and settings stay the same.")
+                ),
                 ReleaseNote(
                     symbol: "arrow.down.circle",
                     title: ("Aviso de versão nova", "New version notice"),
