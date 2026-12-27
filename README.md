@@ -23,12 +23,15 @@ Para instalar em Aplicativos, ou atualizar com o que está no `main` do GitHub:
 ./atualizar.sh
 ```
 
-O comando não mexe nos arquivos nem no branch desta pasta. Se o app instalado estiver aberto, ele é fechado e reaberto. O commit instalado aparece na tela Sobre.
+O comando não mexe nos arquivos nem no branch desta pasta: baixa e compila em `~/Library/Caches/com.a190468.NetScanner.atualizacao`. Se o app instalado estiver aberto, ele é fechado e reaberto. O commit instalado aparece na tela Sobre.
+
+O app instalado também faz isso sozinho: ao iniciar, compara o seu commit com o `main` e, se houver um mais novo, mostra o botão Atualizar no pop-up. Ele usa o git, o acesso ao GitHub e as ferramentas de compilação da máquina. O registro da última atualização fica em `~/Library/Logs/NetScanner-atualizacao.log`.
 
 ## O que já está implementado
 
 - Ícone monocromático na barra de menus: radar com selo de confirmação (tudo OK), disco com exclamação (falha) ou radar simples (inativo ou aguardando).
 - Pop-up na barra de menus com estado geral verde, vermelho ou cinza.
+- Aviso de versão mais nova ao iniciar, com botão para atualizar.
 - Monitoramento de IP via ping, porta TCP e serviço Bonjour.
 - Janela de ajustes em duas colunas: "Geral" e a lista de serviços à esquerda, com o estado de cada um; o formulário à direita.
 - Cadastro, edição, remoção e habilitação individual de verificações, com aviso antes de descartar alterações não salvas.
@@ -48,4 +51,4 @@ Tipos Bonjour podem ser informados como `_ipp._tcp`, `_airplay._tcp`, `_googleca
 - `Sources/NetScanner/Resources/AppIcon.png`: ícone de radar selecionado.
 - `AppInfo.plist`: metadados do aplicativo e descrição do acesso à rede local.
 - `build-app.sh`: montagem e assinatura do bundle `.app`.
-- `atualizar.sh`: instala ou atualiza o app em Aplicativos a partir do `main`.
+- `atualizar.sh`: verifica, instala ou atualiza o app em Aplicativos a partir do `main`. Vai dentro do app, que o chama por `Updater.swift`.

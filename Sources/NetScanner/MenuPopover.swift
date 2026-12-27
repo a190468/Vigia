@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MenuPopover: View {
     @ObservedObject var store: MonitorStore
+    @ObservedObject var updater: Updater
     let onOpenNews: () -> Void
     let onOpenSettings: () -> Void
     let onOpenFeedback: () -> Void
@@ -19,6 +20,7 @@ struct MenuPopover: View {
             }
             .padding(.bottom, 12)
 
+            UpdateBanner(updater: updater, words: words)
             Divider()
             Toggle(words.monitoring, isOn: $store.monitoringEnabled)
                 .toggleStyle(.switch)

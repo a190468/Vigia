@@ -19,6 +19,7 @@ enum NetScannerApp {
 @MainActor
 final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
     private let store = MonitorStore.shared
+    private let updater = Updater()
     private var statusItem: NSStatusItem?
     private let popover = NSPopover()
     private var settingsWindow: NSWindow?
@@ -41,12 +42,14 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
         popover.contentSize = NSSize(width: 300, height: 310)
         popover.contentViewController = NSHostingController(rootView: MenuPopover(
             store: store,
+            updater: updater,
             onOpenNews: { [weak self] in self?.showNews() },
             onOpenSettings: { [weak self] in self?.showSettings(nil) },
             onOpenFeedback: { [weak self] in self?.showFeedback() },
             onOpenAbout: { [weak self] in self?.showAbout() }
         ))
         updateStatusIcon()
+        updater.checkIfNeeded()
         // objectWillChange dispara antes da mudança; o despacho assíncrono lê o valor já atualizado.
         storeObserver = store.objectWillChange
             .receive(on: DispatchQueue.main)
@@ -203,6 +206,8 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
         if popover.isShown {
             popover.performClose(sender)
         } else {
+            // Se não havia internet ao iniciar, tenta de novo aqui.
+            updater.checkIfNeeded()
             // Sem o foco, o macOS desenha os controles em cinza e a chave ligada parece desligada.
             // Ativar o app não basta: com os Ajustes abertos, o foco iria para aquela janela.
             NSApp.activate(ignoringOtherApps: true)
