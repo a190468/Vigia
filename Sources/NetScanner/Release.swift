@@ -19,6 +19,49 @@ struct Release: Identifiable {
 
     static let all = [
         Release(
+            version: "0.3.0",
+            date: DateComponents(year: 2026, month: 12, day: 26),
+            title: ("Aviso de versão nova", "New version notice"),
+            notes: [
+                ReleaseNote(
+                    symbol: "arrow.down.circle",
+                    title: ("Aviso de versão nova", "New version notice"),
+                    detail: ("Ao abrir, o app verifica se há versão mais nova. Se houver, o menu mostra o botão Atualizar.",
+                             "When it opens, the app checks for a newer version. If there is one, the menu shows an Update button.")
+                ),
+                ReleaseNote(
+                    symbol: "lock.shield",
+                    title: ("Aviso de falta de permissão", "Missing permission notice"),
+                    detail: ("Sem acesso à rede local, o serviço mostra “Sem permissão” em vez de “Falha” e é verificado de novo após a liberação.",
+                             "Without local network access, a service shows “No permission” instead of “Issue” and is checked again once access is allowed.")
+                ),
+                ReleaseNote(
+                    symbol: "envelope",
+                    title: ("Problema ou sugestão", "Problem or suggestion"),
+                    detail: ("Um item novo no menu abre um rascunho de e-mail já com as versões do app e do macOS.",
+                             "A new menu item opens an email draft that already includes the app and macOS versions.")
+                ),
+                ReleaseNote(
+                    symbol: "slider.horizontal.3",
+                    title: ("Intervalo e idioma sempre à vista", "Interval and language always in view"),
+                    detail: ("Nos ajustes, os dois ficam embaixo da lista de serviços.",
+                             "In Settings, both sit below the service list.")
+                ),
+                ReleaseNote(
+                    symbol: "info.circle",
+                    title: ("Sobre mais direto", "Simpler About window"),
+                    detail: ("Mostra o commit instalado. As novidades agora ficam só nesta janela.",
+                             "It shows the installed commit. What's new now appears only in this window.")
+                ),
+                ReleaseNote(
+                    symbol: "wrench.and.screwdriver",
+                    title: ("Correções", "Fixes"),
+                    detail: ("O formulário fica em branco depois de adicionar um serviço, e a chave Monitorar não parece mais desligada quando está ligada.",
+                             "The form is cleared after you add a service, and the Monitoring switch no longer looks off when it is on.")
+                )
+            ]
+        ),
+        Release(
             version: "0.2.0",
             date: DateComponents(year: 2026, month: 12, day: 26),
             title: ("Ajustes em duas colunas", "Two-column settings"),
