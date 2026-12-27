@@ -6,6 +6,7 @@
     <key>CFBundleDisplayName</key><string>Vigia</string>
     <key>CFBundleIdentifier</key><string>com.a190468.NetScanner</string>
     <key>CFBundleExecutable</key><string>Vigia</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleVersion</key><string>3</string>
     <key>CFBundleShortVersionString</key><string>0.3.0</string>

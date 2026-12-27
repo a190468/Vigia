@@ -8,9 +8,9 @@ enum StatusIcon {
             NSColor.black.set()
             switch status {
             case .inactive, .pending:
-                drawRadar()
+                drawPorthole()
             case .healthy:
-                drawRadar()
+                drawPorthole()
                 drawCheckBadge()
             case .failed:
                 drawAlert()
@@ -27,22 +27,27 @@ enum StatusIcon {
         NSBezierPath(ovalIn: NSRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
     }
 
-    private static func drawRadar() {
-        for radius in [7.25, 3.75] as [CGFloat] {
-            let ring = circle(center, radius)
-            ring.lineWidth = radius > 5 ? 1.5 : 1.1
-            ring.stroke()
-        }
-        let sweep = NSBezierPath()
-        sweep.move(to: center)
-        sweep.line(to: NSPoint(x: 13.9, y: 13.9))
-        sweep.lineWidth = 1.5
-        sweep.lineCapStyle = .round
-        sweep.stroke()
-        circle(center, 1.3).fill()
+    /// Escotilha de navio: aro com duas ondas do mar.
+    private static func drawPorthole() {
+        let ring = circle(center, 7.25)
+        ring.lineWidth = 1.6
+        ring.stroke()
+
+        let waves = NSBezierPath()
+        waves.move(to: NSPoint(x: 4.6, y: 10.8))
+        waves.curve(to: NSPoint(x: 7.9, y: 11), controlPoint1: NSPoint(x: 5.7, y: 11.9), controlPoint2: NSPoint(x: 6.8, y: 11.9))
+        waves.curve(to: NSPoint(x: 11.3, y: 10.7), controlPoint1: NSPoint(x: 9, y: 10.1), controlPoint2: NSPoint(x: 10.2, y: 9.8))
+        waves.curve(to: NSPoint(x: 13.4, y: 11.4), controlPoint1: NSPoint(x: 12.4, y: 11.6), controlPoint2: NSPoint(x: 12.8, y: 11.6))
+        waves.move(to: NSPoint(x: 4.4, y: 7.2))
+        waves.curve(to: NSPoint(x: 7.7, y: 7.4), controlPoint1: NSPoint(x: 5.5, y: 8.3), controlPoint2: NSPoint(x: 6.6, y: 8.3))
+        waves.curve(to: NSPoint(x: 11.1, y: 7.1), controlPoint1: NSPoint(x: 8.8, y: 6.5), controlPoint2: NSPoint(x: 10, y: 6.2))
+        waves.curve(to: NSPoint(x: 13.6, y: 7.7), controlPoint1: NSPoint(x: 12.2, y: 8), controlPoint2: NSPoint(x: 13, y: 8))
+        waves.lineWidth = 1.4
+        waves.lineCapStyle = .round
+        waves.stroke()
     }
 
-    /// Radar com um selo de confirmação no canto inferior direito.
+    /// Escotilha com um selo de confirmação no canto inferior direito.
     private static func drawCheckBadge() {
         let badge = NSPoint(x: 13, y: 5)
         erase { circle(badge, 5.6).fill() }

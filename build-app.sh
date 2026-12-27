@@ -16,6 +16,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp .build/out/Products/Debug/NetScanner "$APP/Contents/MacOS/Vigia"
 cp AppInfo.plist "$APP/Contents/Info.plist"
+cp AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp -R .build/out/Products/Debug/NetScanner_NetScanner.bundle "$APP/Contents/Resources/NetScanner_NetScanner.bundle"
 
 # O app verifica e instala atualizações com este script.
