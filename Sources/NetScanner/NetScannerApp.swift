@@ -139,7 +139,7 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
         // A coluna lateral ocupa a altura toda, como na janela de ajustes.
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
-        window.setContentSize(NSSize(width: 680, height: 460))
+        window.setContentSize(NSSize(width: 700, height: 570))
         window.isReleasedWhenClosed = false
         window.isRestorable = false
         window.center()

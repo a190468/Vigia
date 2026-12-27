@@ -23,7 +23,7 @@ struct NewsView: View {
     var body: some View {
         HStack(spacing: 0) {
             sidebar
-                .frame(width: 200)
+                .frame(width: 220)
                 .background(SidebarBackground().ignoresSafeArea())
             Divider().ignoresSafeArea()
             VStack(spacing: 0) {
