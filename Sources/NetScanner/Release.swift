@@ -14,27 +14,14 @@ struct Release: Identifiable {
     let version: String
     let date: DateComponents
     let title: (pt: String, en: String)
-    /// Resumo em tópicos, para a tela Sobre.
-    let changes: (pt: [String], en: [String])
-    /// Novidades detalhadas, para a janela Novidades.
     let notes: [ReleaseNote]
     var id: String { version }
-
-    static var recent: ArraySlice<Release> { all.prefix(3) }
 
     static let all = [
         Release(
             version: "0.2.0",
             date: DateComponents(year: 2026, month: 12, day: 26),
             title: ("Ajustes em duas colunas", "Two-column settings"),
-            changes: (
-                ["Serviços à esquerda e edição à direita, na mesma janela.",
-                 "Aviso no serviço em falha, com botão para verificar na hora.",
-                 "Confirmação antes de remover um serviço ou sair de uma edição não salva."],
-                ["Services on the left and editing on the right, in the same window.",
-                 "Failing services show an alert with a button to check right away.",
-                 "Confirmation before removing a service or leaving unsaved edits."]
-            ),
             notes: [
                 ReleaseNote(
                     symbol: "sidebar.left",
@@ -60,12 +47,6 @@ struct Release: Identifiable {
             version: "0.1.0",
             date: DateComponents(year: 2026, month: 12, day: 26),
             title: ("Primeira versão", "First version"),
-            changes: (
-                ["Monitoramento por ping, porta TCP e serviço Bonjour.",
-                 "Ícone na barra de menus indica se está tudo OK ou se há falha."],
-                ["Monitoring by ping, TCP port and Bonjour service.",
-                 "Menu bar icon shows whether everything is OK or something failed."]
-            ),
             notes: [
                 ReleaseNote(
                     symbol: "network",
