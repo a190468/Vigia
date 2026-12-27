@@ -40,7 +40,7 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
         }
         statusItem = item
         popover.behavior = .transient
-        popover.contentSize = NSSize(width: 300, height: 310)
+        popover.contentSize = NSSize(width: MenuPopover.width, height: 310)
         popover.contentViewController = NSHostingController(rootView: MenuPopover(
             store: store,
             updater: updater,

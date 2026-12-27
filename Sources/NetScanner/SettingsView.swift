@@ -363,7 +363,6 @@ private extension Words {
     var newServiceHint: String { english ? "Choose what to check. The result appears in the menu bar." : "Escolha o que verificar. O resultado aparece na barra de menus." }
     var add: String { english ? "Add service" : "Adicionar serviço" }
     var enabled: String { english ? "Enabled" : "Habilitado" }
-    var disabled: String { english ? "Disabled" : "Desabilitado" }
     var languageLabel: String { english ? "Language" : "Idioma" }
     var name: String { english ? "Name" : "Nome" }
     var nameExample: String { english ? "E.g. Router" : "Ex.: Roteador" }

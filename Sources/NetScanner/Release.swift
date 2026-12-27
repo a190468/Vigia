@@ -19,6 +19,19 @@ struct Release: Identifiable {
 
     static let all = [
         Release(
+            version: "0.3.1",
+            date: DateComponents(year: 2026, month: 12, day: 26),
+            title: ("Serviços em uma linha", "One-line services"),
+            notes: [
+                ReleaseNote(
+                    symbol: "list.bullet",
+                    title: ("Serviços em uma linha", "One-line services"),
+                    detail: ("No menu, nome e endereço ficam lado a lado. Com tudo certo, só a bolinha verde aparece, sem o “OK”. Se um texto for cortado, pare o ponteiro sobre ele para ver tudo.",
+                             "In the menu, name and address sit side by side. When all is well, only the green dot appears, without the “OK”. If a text is cut off, hover over it to see it all.")
+                )
+            ]
+        ),
+        Release(
             version: "0.3.0",
             date: DateComponents(year: 2026, month: 12, day: 26),
             title: ("Nome e ícone novos", "New name and icon"),
