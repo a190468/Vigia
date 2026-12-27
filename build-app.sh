@@ -11,6 +11,9 @@ cp .build/out/Products/Debug/NetScanner "$APP/Contents/MacOS/NetScanner"
 cp AppInfo.plist "$APP/Contents/Info.plist"
 cp -R .build/out/Products/Debug/NetScanner_NetScanner.bundle "$APP/Contents/Resources/NetScanner_NetScanner.bundle"
 
+# O app verifica e instala atualizações com este script.
+cp atualizar.sh "$APP/Contents/Resources/atualizar.sh"
+
 # Commit mostrado na tela Sobre; "+" indica alterações ainda não commitadas.
 if [ -z "${NETSCANNER_COMMIT:-}" ] && NETSCANNER_COMMIT="$(git rev-parse --short=7 HEAD 2>/dev/null)"; then
     [ -z "$(git status --porcelain -- Sources Package.swift AppInfo.plist build-app.sh)" ] || NETSCANNER_COMMIT="$NETSCANNER_COMMIT+"
