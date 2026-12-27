@@ -8,7 +8,7 @@ struct SettingsView: View {
     var body: some View {
         HStack(spacing: 0) {
             SettingsSidebar(store: store, model: model)
-                .frame(width: 248)
+                .frame(width: 256)
                 .background(SidebarBackground().ignoresSafeArea())
             Divider().ignoresSafeArea()
             ServicePane(store: store, model: model)
@@ -98,9 +98,9 @@ private struct SidebarSetting<Control: View>: View {
     @ViewBuilder let control: Control
 
     var body: some View {
-        HStack(spacing: 8) {
-            Text(label).fontWeight(.medium)
-            Spacer(minLength: 0)
+        HStack(spacing: 0) {
+            Text(label).fontWeight(.medium).lineLimit(1).fixedSize()
+            Spacer(minLength: 8)
             control.labelsHidden().fixedSize()
         }
     }

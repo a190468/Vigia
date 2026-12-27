@@ -80,7 +80,7 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func makeSettingsWindow() -> NSWindow {
-        let content = SettingsView(store: store, model: SettingsModel(store: store)).frame(minWidth: 680, minHeight: 480)
+        let content = SettingsView(store: store, model: SettingsModel(store: store)).frame(minWidth: 700, minHeight: 480)
         let window = NSWindow(contentViewController: NSHostingController(rootView: content))
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         // A coluna lateral ocupa a altura toda, por baixo dos botões da janela.
