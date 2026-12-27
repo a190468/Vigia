@@ -19,6 +19,19 @@ struct Release: Identifiable {
 
     static let all = [
         Release(
+            version: "0.3.2",
+            date: DateComponents(year: 2026, month: 12, day: 26),
+            title: ("Novo e-mail de contato", "New contact email"),
+            notes: [
+                ReleaseNote(
+                    symbol: "envelope",
+                    title: ("Novo e-mail de contato", "New contact email"),
+                    detail: ("Problemas e sugestões agora vão para app.a190468@gmail.com.",
+                             "Problems and suggestions now go to app.a190468@gmail.com.")
+                )
+            ]
+        ),
+        Release(
             version: "0.3.1",
             date: DateComponents(year: 2026, month: 12, day: 26),
             title: ("Serviços em uma linha", "One-line services"),
