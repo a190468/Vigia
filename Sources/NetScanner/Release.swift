@@ -32,14 +32,14 @@ struct Release: Identifiable {
                 ReleaseNote(
                     symbol: "lock.shield",
                     title: ("Aviso de falta de permissão", "Missing permission notice"),
-                    detail: ("Sem acesso à rede local, o serviço mostra “Sem permissão” em vez de “Falha” e é verificado de novo após a liberação.",
-                             "Without local network access, a service shows “No permission” instead of “Issue” and is checked again once access is allowed.")
+                    detail: ("Sem acesso à rede local, o menu mostra “Sem permissão” em vez de “Falha” e verifica de novo após a liberação.",
+                             "Without local network access, the menu shows “No permission” instead of “Issue” and checks again once access is allowed.")
                 ),
                 ReleaseNote(
                     symbol: "envelope",
                     title: ("Problema ou sugestão", "Problem or suggestion"),
-                    detail: ("Um item novo no menu abre um rascunho de e-mail já com as versões do app e do macOS.",
-                             "A new menu item opens an email draft that already includes the app and macOS versions.")
+                    detail: ("Relate um problema ou sugira algo pelo menu. O e-mail já leva as versões do app e do macOS.",
+                             "Report a problem or suggest something from the menu. The email already includes the app and macOS versions.")
                 ),
                 ReleaseNote(
                     symbol: "slider.horizontal.3",
