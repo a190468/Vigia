@@ -5,11 +5,11 @@ import SwiftUI
 // O app usa AppKit no ciclo de vida porque uma cena `Settings` do SwiftUI, sendo a única,
 // tem a janela aberta pelo macOS ao iniciar.
 @main
-enum NetScannerApp {
+enum VigiaApp {
     @MainActor
     static func main() {
         let app = NSApplication.shared
-        let delegate = NetScannerApplicationDelegate()
+        let delegate = VigiaApplicationDelegate()
         app.delegate = delegate
         app.setActivationPolicy(.accessory)
         withExtendedLifetime(delegate) { app.run() }
@@ -17,7 +17,7 @@ enum NetScannerApp {
 }
 
 @MainActor
-final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
+final class VigiaApplicationDelegate: NSObject, NSApplicationDelegate {
     private let store = MonitorStore.shared
     private let updater = Updater()
     private var statusItem: NSStatusItem?
@@ -30,7 +30,6 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
     private var storeObserver: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        ScriptUpdate.installed()?.finishRename()
         NSApp.mainMenu = makeMainMenu()
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = item.button {

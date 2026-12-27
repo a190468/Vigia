@@ -77,7 +77,7 @@ enum AppInfo {
     static let shortVersion = info("CFBundleShortVersionString") ?? Release.all[0].version
     static let version = info("CFBundleVersion").map { "\(shortVersion) (\($0))" } ?? shortVersion
     /// Incluído pelo build-app.sh; permite comparar o app com o código no GitHub.
-    static let commit = info("NetScannerCommit")
+    static let commit = info("VigiaCommit")
     static let minimumSystem = info("LSMinimumSystemVersion") ?? "13.0"
 
     private static func info(_ key: String) -> String? { Bundle.main.object(forInfoDictionaryKey: key) as? String }

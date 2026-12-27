@@ -62,15 +62,6 @@ struct ScriptUpdate: UpdateSource {
         }.value
     }
 
-    /// Até a 0.2.0 o app se chamava NetScanner, e o script daquela versão ainda instala com esse nome de arquivo.
-    /// Aqui o app se renomeia: no sucesso, o script o fecha e abre o Vigia.app. Se falhar, segue com o nome antigo.
-    func finishRename(from bundle: Bundle = .main) {
-        guard bundle.bundleURL.lastPathComponent == "NetScanner.app" else { return }
-        let process = process(["--renomear"], output: FileHandle.nullDevice, errors: FileHandle.nullDevice)
-        guard (try? process.run()) != nil else { return }
-        process.waitUntilExit()
-    }
-
     private struct Failure: Error {}
 
     private func process(_ arguments: [String], output: Any, errors: Any) -> Process {

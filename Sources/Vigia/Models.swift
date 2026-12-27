@@ -72,6 +72,7 @@ final class MonitorStore: ObservableObject {
     private let blockedRetryInterval: TimeInterval = 5
 
     private var timer: Timer?
+    /// Nome da época em que o app se chamava NetScanner. Trocá-lo apagaria os ajustes de quem já usa o Vigia.
     private let defaultsKey = "NetScanner.configuration.v1"
 
     init() { restore() }

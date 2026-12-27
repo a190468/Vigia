@@ -41,7 +41,7 @@ O app instalado pelo DMG não usa nada disso. Ao iniciar, ele consulta a Release
 
 Sem conta paga da Apple, o DMG sai com assinatura local e sem notarização. O começo do `empacotar.sh` explica como assinar e notarizar com um certificado Developer ID.
 
-O app se chamava NetScanner até a versão 0.2.0. O identificador `com.a190468.NetScanner` e a pasta `Sources/NetScanner` mantêm o nome antigo: o identificador é o que preserva as configurações e a permissão de rede local. Ao atualizar uma versão antiga, `NetScanner.app` vira `Vigia.app`.
+O identificador `com.a190468.NetScanner` guarda o primeiro nome do app. Ele não muda porque é o que preserva as configurações e a permissão de rede local de quem já usa o Vigia.
 
 ## O que já está implementado
 
@@ -63,8 +63,8 @@ Tipos Bonjour podem ser informados como `_ipp._tcp`, `_airplay._tcp`, `_googleca
 
 ## Estrutura
 
-- `Sources/NetScanner/`: código Swift.
-- `Sources/NetScanner/Resources/AppIcon.png`: ícone de escotilha usado dentro do app.
+- `Sources/Vigia/`: código Swift.
+- `Sources/Vigia/Resources/AppIcon.png`: ícone de escotilha usado dentro do app.
 - `AppIcon.icns`: o mesmo ícone, para o Finder e os Ajustes do Sistema.
 - `AppInfo.plist`: metadados do aplicativo e descrição do acesso à rede local.
 - `build-app.sh`: montagem e assinatura do bundle `.app`.

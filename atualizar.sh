@@ -4,16 +4,13 @@
 #
 #   atualizar.sh              instala a versão mais nova
 #   atualizar.sh --verificar  só mostra o commit mais novo, ou nada se já estiver instalado
-#   atualizar.sh --renomear   transforma o NetScanner.app instalado em Vigia.app
 #
-# O acesso ao repositório privado é o do git desta máquina. Nenhuma credencial fica aqui ou no app.
+# O acesso ao repositório é o do git desta máquina. Nenhuma credencial fica aqui ou no app.
 set -eu
 
 REPO="${VIGIA_REPO:-https://github.com/a190468/Vigia.git}"
 FOLDER="${VIGIA_DEST:-/Applications}"
 DEST="$FOLDER/Vigia.app"
-# Nome do app até a versão 0.2.0.
-LEGACY="$FOLDER/NetScanner.app"
 NEW="$DEST.novo"
 OLD="$DEST.antigo"
 # Fora da pasta do projeto: o macOS pediria permissão para o app ler Transferências.
@@ -23,10 +20,10 @@ SOURCE="$WORK/main"
 # Aberto pelo Finder, o app não recebe o PATH do Terminal. Usa o mesmo git, que já tem acesso ao repositório.
 PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-# Processos do app instalado, com o nome novo ou o antigo.
+# Processos do app instalado.
 pids() {
-    ps -axo pid=,comm= | awk -v new="$DEST/" -v legacy="$LEGACY/" \
-        '{ pid = $1; sub(/^ *[0-9]+ /, ""); if (index($0, new) == 1 || index($0, legacy) == 1) print pid }'
+    ps -axo pid=,comm= | awk -v app="$DEST/" \
+        '{ pid = $1; sub(/^ *[0-9]+ /, ""); if (index($0, app) == 1) print pid }'
 }
 
 # Põe o app $1 no lugar do instalado. Se falhar, a versão anterior volta.
@@ -52,16 +49,9 @@ restart() {
         fi
         sleep 0.5
     done
-    rm -rf "$OLD" "$LEGACY"
+    rm -rf "$OLD"
     [ -n "${VIGIA_NO_OPEN:-}" ] || open "$DEST"
 }
-
-if [ "${1:-}" = "--renomear" ]; then
-    [ -e "$LEGACY" ] || exit 0
-    replace_with "$LEGACY"
-    restart
-    exit 0
-fi
 
 # Sem as ferramentas, chamar o git faria o macOS abrir uma janela oferecendo a instalação.
 if ! xcode-select -p > /dev/null 2>&1; then
@@ -73,7 +63,7 @@ fi
 export GIT_TERMINAL_PROMPT=0
 remote_git() { git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20 "$@"; }
 
-INSTALLED="$(plutil -extract NetScannerCommit raw "$DEST/Contents/Info.plist" 2>/dev/null || true)"
+INSTALLED="$(plutil -extract VigiaCommit raw "$DEST/Contents/Info.plist" 2>/dev/null || true)"
 
 if [ "${1:-}" = "--verificar" ]; then
     REF="$(remote_git ls-remote --exit-code "$REPO" refs/heads/main)"
@@ -92,7 +82,7 @@ if [ "$INSTALLED" = "$COMMIT" ]; then
 fi
 
 # Outra cópia aberta usaria as mesmas configurações ao mesmo tempo.
-OTHERS="$(ps -axo comm= | grep -E '/(Vigia|NetScanner)\.app/Contents/MacOS/(Vigia|NetScanner)$' | grep -vF -e "$DEST/" -e "$LEGACY/" || true)"
+OTHERS="$(ps -axo comm= | grep -E '/Vigia\.app/Contents/MacOS/Vigia$' | grep -vF "$DEST/" || true)"
 if [ -n "$OTHERS" ]; then
     printf 'Saia desta outra cópia do app e rode de novo:\n%s\n' "$OTHERS" >&2
     exit 1

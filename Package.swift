@@ -2,13 +2,13 @@
 import PackageDescription
 
 let package = Package(
-    name: "NetScanner",
+    name: "Vigia",
     platforms: [.macOS(.v13)],
-    products: [.executable(name: "NetScanner", targets: ["NetScanner"])],
+    products: [.executable(name: "Vigia", targets: ["Vigia"])],
     targets: [
         .executableTarget(
-            name: "NetScanner",
-            path: "Sources/NetScanner",
+            name: "Vigia",
+            path: "Sources/Vigia",
             resources: [.process("Resources")],
             swiftSettings: [.swiftLanguageMode(.v5)]
         )
