@@ -81,7 +81,7 @@ struct Words {
     var monitoring: String { english ? "Monitoring" : "Monitorar" }
     var protectionStatus: String { english ? "Protection status" : "Status da proteção" }
     var noServices: String { english ? "No services configured." : "Nenhum serviço cadastrado." }
-    var interval: String { english ? "Check interval" : "Intervalo" }
+    var interval: String { english ? "Check every" : "Verificar a cada" }
     var news: String { english ? "What's New…" : "Novidades…" }
     var settings: String { english ? "Settings…" : "Ajustes…" }
     var feedback: String { english ? "Problem or Suggestion…" : "Problema ou sugestão…" }

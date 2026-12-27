@@ -1,7 +1,6 @@
 import Foundation
 
 enum SettingsSelection: Hashable {
-    case general
     case service(UUID)
     /// Rascunho de um serviço ainda não salvo.
     case newService
@@ -56,14 +55,14 @@ struct ServiceDraft: Equatable {
 /// que termina durante a edição não altera o que está sendo digitado.
 @MainActor
 final class SettingsModel: ObservableObject {
-    @Published private(set) var selection: SettingsSelection = .general
+    @Published private(set) var selection: SettingsSelection = .newService
     @Published var draft = ServiceDraft() { didSet { if draft != oldValue { problem = nil } } }
     @Published private(set) var problem: ServiceDraft.Problem?
     /// Seleção pedida enquanto há edição não salva; espera a decisão do usuário.
     @Published var pendingSelection: SettingsSelection?
 
     private let store: MonitorStore
-    private var selectionBeforeNew: SettingsSelection = .general
+    private var selectionBeforeNew: SettingsSelection = .newService
 
     init(store: MonitorStore) {
         self.store = store
@@ -77,7 +76,6 @@ final class SettingsModel: ObservableObject {
 
     var hasChanges: Bool {
         switch selection {
-        case .general: return false
         case .newService: return draft != ServiceDraft()
         case .service: return selectedMonitor.map { draft != ServiceDraft($0) } ?? false
         }
