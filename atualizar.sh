@@ -9,7 +9,7 @@
 # O acesso ao repositório privado é o do git desta máquina. Nenhuma credencial fica aqui ou no app.
 set -eu
 
-REPO="${VIGIA_REPO:-https://github.com/a190468/NetScanner.git}"
+REPO="${VIGIA_REPO:-https://github.com/a190468/Vigia.git}"
 FOLDER="${VIGIA_DEST:-/Applications}"
 DEST="$FOLDER/Vigia.app"
 # Nome do app até a versão 0.2.0.

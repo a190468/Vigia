@@ -27,7 +27,7 @@ O comando não mexe nos arquivos nem no branch desta pasta: baixa e compila em `
 
 O app instalado também faz isso sozinho: ao iniciar, compara o seu commit com o `main` e, se houver um mais novo, mostra o botão Atualizar no pop-up. Ele usa o git, o acesso ao GitHub e as ferramentas de compilação da máquina. O registro da última atualização fica em `~/Library/Logs/Vigia-atualizacao.log`.
 
-O app se chamava NetScanner até a versão 0.2.0. O identificador `com.a190468.NetScanner`, a pasta `Sources/NetScanner` e o repositório mantêm o nome antigo: o identificador é o que preserva as configurações e a permissão de rede local. Ao atualizar uma versão antiga, `NetScanner.app` vira `Vigia.app`.
+O app se chamava NetScanner até a versão 0.2.0. O identificador `com.a190468.NetScanner` e a pasta `Sources/NetScanner` mantêm o nome antigo: o identificador é o que preserva as configurações e a permissão de rede local. Ao atualizar uma versão antiga, `NetScanner.app` vira `Vigia.app`.
 
 ## O que já está implementado
 
