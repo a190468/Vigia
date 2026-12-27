@@ -1,0 +1,19 @@
+VIGIA
+
+Português
+1. Arraste o Vigia para a pasta Applications (Aplicativos).
+2. Abra o Vigia. O macOS vai avisar que o app não foi aberto. Clique em OK.
+3. Abra Ajustes do Sistema > Privacidade e Segurança, role até o fim e clique em "Abrir Mesmo Assim".
+4. O ícone de escotilha aparece na barra de menus, no alto da tela.
+
+O aviso aparece porque o app não é verificado pela Apple.
+Manual completo: https://github.com/a190468/Vigia/blob/main/docs/instalacao.md
+
+English
+1. Drag Vigia to the Applications folder.
+2. Open Vigia. macOS will say the app was not opened. Click Done.
+3. Open System Settings > Privacy & Security, scroll to the bottom and click "Open Anyway".
+4. The porthole icon appears in the menu bar at the top of the screen.
+
+You see this warning because the app is not verified by Apple.
+Full guide: https://github.com/a190468/Vigia/blob/main/docs/install.md

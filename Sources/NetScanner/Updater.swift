@@ -1,22 +1,38 @@
 import Foundation
 import SwiftUI
 
-/// De onde vêm as atualizações: o `atualizar.sh` incluído no app, que usa o git e o acesso ao GitHub desta máquina.
-/// Para distribuir versões prontas a outras pessoas, basta trocar este tipo.
-struct UpdateSource: Sendable {
+/// Versão encontrada: o commit do `main`, no app compilado neste Mac, ou o número da Release, no app distribuído.
+enum NewVersion: Equatable, Sendable {
+    case commit(String)
+    case release(String)
+}
+
+/// De onde vêm as atualizações.
+protocol UpdateSource: Sendable {
+    /// Versão mais nova, ou nulo se a instalada já é a mais nova.
+    func newerVersion() async throws -> NewVersion?
+    /// Instala a versão mais nova. No sucesso o app fecha e reabre.
+    func install() async throws
+    /// Onde baixar a versão nova à mão, se a instalação falhar.
+    var downloadPage: URL? { get }
+}
+
+/// O `atualizar.sh` incluído no app, que baixa e compila o código com o git e as ferramentas desta máquina.
+/// O app distribuído não leva o script e usa `ReleaseUpdate`.
+struct ScriptUpdate: UpdateSource {
     let script: URL
     let applications: URL
+    var downloadPage: URL? { nil }
 
     /// Nulo fora de uma pasta Aplicativos: cópias de desenvolvimento não verificam nem se substituem.
-    static func installed(in bundle: Bundle = .main) -> UpdateSource? {
+    static func installed(in bundle: Bundle = .main) -> ScriptUpdate? {
         let folder = bundle.bundleURL.deletingLastPathComponent()
         guard AppInfo.commit != nil, folder.lastPathComponent == "Applications",
               let script = bundle.url(forResource: "atualizar", withExtension: "sh") else { return nil }
-        return UpdateSource(script: script, applications: folder)
+        return ScriptUpdate(script: script, applications: folder)
     }
 
-    /// Commit mais novo, ou nulo se o instalado já é o mais novo.
-    func newerVersion() async throws -> String? {
+    func newerVersion() async throws -> NewVersion? {
         let source = self
         return try await Task.detached(priority: .utility) {
             let output = Pipe()
@@ -26,7 +42,7 @@ struct UpdateSource: Sendable {
             process.waitUntilExit()
             guard process.terminationStatus == 0 else { throw Failure() }
             let commit = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-            return commit.isEmpty ? nil : commit
+            return commit.isEmpty ? nil : .commit(commit)
         }.value
     }
 
@@ -74,19 +90,26 @@ struct UpdateSource: Sendable {
 final class Updater: ObservableObject {
     enum State: Equatable {
         case idle
-        case available(String)
+        case available(NewVersion)
         case installing
         case failed
     }
 
     @Published private(set) var state: State
-    private let source: UpdateSource?
+    private let source: (any UpdateSource)?
     private var isChecking = false
     private var hasChecked = false
 
-    init(source: UpdateSource? = .installed(), state: State = .idle) {
+    var downloadPage: URL? { source?.downloadPage }
+
+    init(source: (any UpdateSource)? = Updater.installedSource(), state: State = .idle) {
         self.source = source
         self.state = state
+    }
+
+    nonisolated static func installedSource() -> (any UpdateSource)? {
+        if let release = ReleaseUpdate.installed() { return release }
+        return ScriptUpdate.installed()
     }
 
     /// Verifica uma vez por execução, em segundo plano. Sem internet, não avisa nada e fica para a próxima chamada.
@@ -127,15 +150,20 @@ struct UpdateBanner: View {
         switch updater.state {
         case .idle:
             EmptyView()
-        case .available(let commit):
-            row(words.updateAvailable, detail: "Commit \(commit)") {
+        case .available(let version):
+            row(words.updateAvailable, detail: words.versionName(version)) {
                 Button(words.updateNow) { updater.install() }
             }
         case .installing:
             row(words.updating, detail: words.updatingDetail) { ProgressView().controlSize(.small) }
         case .failed:
             row(words.updateFailed, detail: words.updateFailedDetail) {
-                Button(words.tryAgain) { updater.install() }
+                HStack(spacing: 6) {
+                    if let page = updater.downloadPage {
+                        Button(words.download) { NSWorkspace.shared.open(page) }
+                    }
+                    Button(words.tryAgain) { updater.install() }
+                }
             }
         }
     }
@@ -159,10 +187,17 @@ struct UpdateBanner: View {
 
 private extension Words {
     var updateAvailable: String { english ? "New version available" : "Nova versão disponível" }
+    func versionName(_ version: NewVersion) -> String {
+        switch version {
+        case .commit(let commit): return "Commit \(commit)"
+        case .release(let number): return english ? "Version \(number)" : "Versão \(number)"
+        }
+    }
     var updateNow: String { english ? "Update" : "Atualizar" }
     var updating: String { english ? "Updating…" : "Atualizando…" }
     var updatingDetail: String { english ? "Vigia will reopen when it's done." : "O Vigia reabre ao terminar." }
     var updateFailed: String { english ? "Couldn't update" : "Não foi possível atualizar" }
     var updateFailedDetail: String { english ? "The current version is still working." : "A versão atual continua funcionando." }
+    var download: String { english ? "Download" : "Baixar" }
     var tryAgain: String { english ? "Try Again" : "Tentar de novo" }
 }

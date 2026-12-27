@@ -19,6 +19,31 @@ struct Release: Identifiable {
 
     static let all = [
         Release(
+            version: "0.4.0",
+            date: DateComponents(year: 2026, month: 12, day: 26),
+            title: ("Vigia para todos", "Vigia for everyone"),
+            notes: [
+                ReleaseNote(
+                    symbol: "square.and.arrow.down",
+                    title: ("Instalação por DMG", "DMG installer"),
+                    detail: ("O Vigia pode ser baixado pronto, para Macs com Apple Silicon ou Intel, com um manual de instalação.",
+                             "Vigia can be downloaded ready to use, for Apple Silicon and Intel Macs, with an installation guide.")
+                ),
+                ReleaseNote(
+                    symbol: "arrow.down.circle",
+                    title: ("Atualização sem ferramentas", "Updates without extra tools"),
+                    detail: ("Instalado pelo DMG, o app busca a versão nova no GitHub ao abrir, confere o arquivo e se atualiza pelo botão Atualizar.",
+                             "When installed from the DMG, the app looks for a new version on GitHub when it opens, checks the file and updates with the Update button.")
+                ),
+                ReleaseNote(
+                    symbol: "globe",
+                    title: ("Idioma do Mac", "Your Mac's language"),
+                    detail: ("Na primeira abertura, o app usa português ou inglês conforme o macOS. Quem já usava mantém o idioma escolhido.",
+                             "The first time it opens, the app uses Portuguese or English to match macOS. Existing users keep their chosen language.")
+                )
+            ]
+        ),
+        Release(
             version: "0.3.2",
             date: DateComponents(year: 2026, month: 12, day: 26),
             title: ("Novo e-mail de contato", "New contact email"),

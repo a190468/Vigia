@@ -55,7 +55,8 @@ final class MonitorStore: ObservableObject {
     @Published var monitors: [ServiceMonitor] = [] { didSet { persist() } }
     @Published var monitoringEnabled = false { didSet { persist(); scheduleChecks() } }
     @Published var intervalMinutes = 10 { didSet { persist(); scheduleChecks() } }
-    @Published var language = "pt-BR" { didSet { persist() } }
+    /// Sem configuração salva, segue o idioma do macOS: português ou, nos demais casos, inglês.
+    @Published var language = Locale.preferredLanguages.first?.hasPrefix("pt") == true ? "pt-BR" : "en" { didSet { persist() } }
 
     /// Último resultado concluído de cada serviço. Evita que o ícone perca o estado durante uma nova verificação.
     @Published private var lastResults: [UUID: Bool] = [:]

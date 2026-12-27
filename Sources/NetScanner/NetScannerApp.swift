@@ -30,7 +30,7 @@ final class NetScannerApplicationDelegate: NSObject, NSApplicationDelegate {
     private var storeObserver: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        UpdateSource.installed()?.finishRename()
+        ScriptUpdate.installed()?.finishRename()
         NSApp.mainMenu = makeMainMenu()
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         if let button = item.button {
