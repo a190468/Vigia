@@ -19,6 +19,25 @@ struct Release: Identifiable {
 
     static let all = [
         Release(
+            version: "0.4.1",
+            date: DateComponents(year: 2026, month: 12, day: 28),
+            title: ("Menos alarmes falsos", "Fewer false alarms"),
+            notes: [
+                ReleaseNote(
+                    symbol: "checkmark.shield",
+                    title: ("Falha confirmada", "Confirmed issues"),
+                    detail: ("Uma conexão perdida não gera mais alerta. O Vigia tenta três vezes seguidas antes de mostrar a falha.",
+                             "A single lost connection no longer raises an alert. Vigia tries three times in a row before showing an issue.")
+                ),
+                ReleaseNote(
+                    symbol: "arrow.clockwise",
+                    title: ("Volta mais rápida ao verde", "Faster return to green"),
+                    detail: ("Enquanto um serviço está em falha, ele é verificado a cada minuto, sem esperar o intervalo.",
+                             "While a service has an issue, it is checked every minute, without waiting for the interval.")
+                )
+            ]
+        ),
+        Release(
             version: "0.4.0",
             date: DateComponents(year: 2026, month: 12, day: 26),
             title: ("Vigia para todos", "Vigia for everyone"),

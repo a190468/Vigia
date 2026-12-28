@@ -71,6 +71,13 @@ final class MonitorStore: ObservableObject {
     private var blockedRetry: Timer?
     private let blockedRetryInterval: TimeInterval = 5
 
+    /// Uma tentativa perdida não basta para o alerta: a falha só vale se estas tentativas seguidas falharem.
+    private let failureAttempts = 3
+    private let failureAttemptPause: Duration = .seconds(3)
+    /// Com serviço em falha, verifica de novo neste prazo, para o alerta não durar o intervalo inteiro depois da volta.
+    private let failureRetryInterval: TimeInterval = 60
+    private var failureRetry: Timer?
+
     private var timer: Timer?
     /// Nome da época em que o app se chamava NetScanner. Trocá-lo apagaria os ajustes de quem já usa o Vigia.
     private let defaultsKey = "NetScanner.configuration.v1"
@@ -148,12 +155,16 @@ final class MonitorStore: ObservableObject {
         if monitors[index].status == .failed { recheckingFailures.insert(id) }
         // Nas novas tentativas por falta de permissão, mantém o aviso em vez de piscar "Verificando".
         if !blockedChecks.contains(id) { monitors[index].status = .checking }
+        // Uma falha já confirmada não precisa ser confirmada de novo.
+        let attempts = recheckingFailures.contains(id) ? 1 : failureAttempts
+        let pause = failureAttemptPause
         Task { [weak self] in
-            let result: CheckOutcome
-            switch monitor.kind {
-            case .ping: result = await NetworkCheck.ping(monitor.host)
-            case .tcp: result = await NetworkCheck.tcp(monitor.host, port: monitor.port)
-            case .bonjour: result = await NetworkCheck.bonjour(monitor.serviceType)
+            var result = await NetworkCheck.run(monitor)
+            for _ in 1..<attempts where result == .failed {
+                try? await Task.sleep(for: pause)
+                // Removido, alterado ou já em outra verificação: este resultado não interessa mais.
+                guard self?.runningChecks[id] == run else { return }
+                result = await NetworkCheck.run(monitor)
             }
             guard let self, self.runningChecks[id] == run,
                   let current = self.monitors.firstIndex(where: { $0.id == id }) else { return }
@@ -170,6 +181,7 @@ final class MonitorStore: ObservableObject {
             self.lastResults[id] = result == .healthy
             self.monitors[current].status = result == .healthy ? .healthy : .failed
             self.monitors[current].lastChecked = Date()
+            if result == .failed { self.scheduleFailureRetry() }
         }
     }
 
@@ -186,8 +198,23 @@ final class MonitorStore: ObservableObject {
         }
     }
 
+    private func scheduleFailureRetry() {
+        guard monitoringEnabled, failureRetry == nil else { return }
+        failureRetry = Timer.scheduledTimer(withTimeInterval: failureRetryInterval, repeats: false) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                self.failureRetry = nil
+                guard self.monitoringEnabled else { return }
+                // Quem já está sendo verificado agenda a próxima tentativa ao terminar, se falhar.
+                for monitor in self.monitors where self.isFailing(monitor) && self.runningChecks[monitor.id] == nil { self.check(monitor) }
+            }
+        }
+    }
+
     private func scheduleChecks() {
         timer?.invalidate()
+        failureRetry?.invalidate()
+        failureRetry = nil
         guard monitoringEnabled else { return }
         checkNow()
         timer = Timer.scheduledTimer(withTimeInterval: TimeInterval(max(1, intervalMinutes) * 60), repeats: true) { [weak self] _ in
@@ -225,6 +252,14 @@ final class MonitorStore: ObservableObject {
 }
 
 enum NetworkCheck {
+    static func run(_ monitor: ServiceMonitor) async -> CheckOutcome {
+        switch monitor.kind {
+        case .ping: return await ping(monitor.host)
+        case .tcp: return await tcp(monitor.host, port: monitor.port)
+        case .bonjour: return await bonjour(monitor.serviceType)
+        }
+    }
+
     /// O NWPath informa quando é a permissão de Rede Local, e não a rede, que impede a conexão.
     private static func isDenied(_ path: NWPath?) -> Bool {
         path?.unsatisfiedReason == .localNetworkDenied

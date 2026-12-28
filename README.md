@@ -54,6 +54,7 @@ O identificador `com.a190468.NetScanner` guarda o primeiro nome do app. Ele não
 - Janela de ajustes em duas colunas: lista de serviços à esquerda, com o estado de cada um, e Monitorar, Verificar a cada e Idioma sempre visíveis abaixo dela; o formulário à direita.
 - Cadastro, edição, remoção e habilitação individual de verificações, com aviso antes de descartar alterações não salvas.
 - Serviço em falha mostra quando foi verificado e pode ser verificado de novo na hora.
+- A falha só aparece depois de três tentativas seguidas; enquanto durar, o serviço é verificado a cada minuto.
 - Intervalo configurável, iniciado em 10 minutos.
 - Preferência de idioma Português (Brasil) ou inglês.
 - Persistência local das configurações.
